@@ -75,19 +75,21 @@ You type:
 I want to launch a short online photography course for beginners, my first one. /expert-plan
 ```
 
-The first round asks seven numbered questions. One of them (shortened; the whole conversation, four turns, is in [example.md](example.md)):
+The first round asks ten numbered questions, one decision each. One of them (the whole conversation, four turns, is in [example.md](example.md)):
 
-> **7. The question that could sink it**
+> **2. Your audience today**
 >
-> Has anyone, other than friends and family, ever asked you to teach them photography or asked how you take your photos? If so, what did they ask in their own words?
+> Think of the last time someone asked you to teach or explain photography to them. Talk me through what happened.
 >
-> *How this changes the plan:* If people have asked, the plan builds the course around their actual questions. If no one has, the first step is to find out whether any beginner would pay before you film anything.
+> *How this changes the plan:* If people already come to you, the plan starts with them as the first buyers. If nobody does, the plan adds finding the first 20 learners before any recording.
+>
+> > **Recommended:** Assume no one has asked you yet and you have no existing audience, because it's my default and the first step checks it.
 
 After two rounds of answers and a "yes, write it", the plan says, among other lines:
 
-> **Likely failure:** [...] The likeliest cause is that followers like the posts but won't pay. Kill criterion: if by 2027-01-17 fewer than 60 people have joined the waitlist, stop and re-plan before filming anything.
+> **Likely failure:** The most plausible cause, from my premortem: followers like my photos but won't pay, and 5 hours a week runs out before the lessons are done [...] Kill criterion: if by 2027-01-15 fewer than 30 people have joined the email waitlist, stop and re-plan.
 >
-> **First step:** This week, make a one-page waitlist on a platform plan that fits $150 and publish one free Instagram post answering "how do you get the background blurry" with the waitlist link.
+> **First step:** Read my Instagram DMs from the last 6 to 12 months and count how many different people asked each beginner question. [...]
 
 ## It's working if
 
@@ -100,9 +102,10 @@ It is not working if the agent starts editing files, asks everything at once wit
 
 Known limits, seen in testing:
 
-- Some numbers still bundle two decisions. Answer each part, for example `3: yes to the date, no to the budget`.
-- Some recommendations add a second choice ("yes, and also..."). Accept only the part you want.
-- In some test runs the reply came in Portuguese to an English message. If that happens, ask for English.
+- A few numbers still bundle two decisions (5 of 80 in the last test, down from 35 of 83). Answer each part, for example `14: 2027-01-15, and 50 signups`.
+- A few recommendations still add a choice the question did not ask ("one person does it, with you as the decider"). Accept only the part you want.
+- "Yes to all" accepts every default. When a default is close but wrong for you, answer with the fact instead of "yes": the rounds do not ask about what a default already covers, so a fact you leave out does not reach the plan.
+- In 2 of 30 test runs the reply came in Portuguese to an English message. If that happens, ask for English.
 
 ## Tests
 

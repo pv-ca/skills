@@ -176,6 +176,25 @@ dropped silently: its own number in this round; the next round, if it only
 matters after another answer still open; or, if no answer would change the
 plan, a default the plan states.
 
+Make it mechanical, because a "yes", and above all a "yes to all", must
+accept exactly one thing per number: the thing the user read as the
+question. Each number asks in one sentence, either a question that holds the
+number's only "?" or one request with no "?" ("Talk me through the last time
+X."). The title is a short label with no "?". Context may set the scene
+("Think of a team like yours that did X.") but asks for nothing the user
+must answer on its own. One "?" is not a pass by itself: two asks joined
+before it by "and", a comma, a colon or a list ("how many students, and who
+judges?", "should the checks, the branch rules and the deploy jobs stay?")
+are still two decisions, and so is a second ask written as a command in
+another sentence. The "How this changes the plan" line gives only what the
+answers to this question do to the plan, never a new choice. The
+recommendation is one sentence: one value that answers the question, then
+what it rests on (or that it is your default, with the note the rules above
+ask for, such as "the first step checks it"), and nothing else. A second
+choice inside it, after "plus", "with", "using", "during", "or", a semicolon
+or in a second sentence ("plus the store listings", "using one fixed
+template"), is one the user accepts without having been asked.
+
 ### The rounds
 
 Work the tree in **rounds**. The **frontier** is every focus decision whose
@@ -187,23 +206,23 @@ the answers.
 Format a round like so, in plain Markdown with no emoji:
 
 ```
-**1. <question title>**
+**1. <short label, no "?">**
 
-<one or two sentences of context, if needed> <the question: one decision>
+<one or two sentences of context, if needed, asking for nothing> <the ask: one sentence, a question with the number's only "?" or one request>
 
-*How this changes the plan:* <if A, the plan does X; if B, it does Y>
+*How this changes the plan:* <if A, the plan does X; if B, it does Y; no new choice>
 
-> **Recommended:** <your recommended answer>, because <what it rests on>
+> **Recommended:** <one value that answers the question>, because <what it rests on, or that it is your default>
 
 ---
 
-**2. <question title>**
+**2. <short label>**
 
-<context> <the question>
+<context> <the question?>
 
 *How this changes the plan:* <...>
 
-> **Recommended:** <...>, because <...>
+> **Recommended:** <one value>, because <...>
 ```
 
 Word each question so "yes" accepts your recommended answer: never ask "Is
@@ -214,13 +233,23 @@ with one line on how to answer (by number, or "yes to all", which accepts
 every recommendation, defaults included) and what the next turn does. Before
 sending a round, check it number by number:
 
+- Count the asks: at most one "?" per number, in its one asking sentence,
+  none in the title or the context; no second ask joined before the "?"
+  with "and", a comma, a colon or a list; no second ask as a command in
+  another sentence. Any of these is two decisions: split them, or, if the
+  second part would not change the plan, drop it and state the default.
 - Split test: could the user say "yes" to one part and "no" to another? Then
   it is two decisions; split it into two numbers, or move the later part to
   the next round if it only matters after the first is answered. Run it on
   the recommendation too: one that adds a choice the question did not ask
   ("yes, and the base components can start now") holds a second decision.
-- Every number has a recommendation, and it answers every part of its
-  number, so a "yes" settles the whole number.
+- Every number has a recommendation in one sentence: one value that answers
+  the question (never two values joined by "or"), then what it rests on,
+  and nothing else. Cut any clause or second sentence that fixes a choice
+  the question did not ask, whatever word starts it ("plus", "with",
+  "using", "during", "counted by"); if that choice would change the plan, it
+  gets its own number, otherwise drop it. Read the "How this changes the
+  plan" line the same way: it must not make a choice either.
 - Read the recommendations as if the user answered "yes to all": they must
   agree with each other (a target of 50 next to a base rate of 10 to 30 does
   not). A default says it is a default; "you did not mention it" is not what

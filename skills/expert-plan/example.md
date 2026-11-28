@@ -12,79 +12,109 @@ I want to launch a short online photography course for beginners, my first one. 
 expert-plan:
 
 ````markdown
-I have no files to look up here, so these are the questions that only you can answer.
+I'm starting the rounds now. I looked at the working folder and found nothing relevant, so these questions are about your situation. The plan can't be written until I have your answers.
 
-**1. What the course is for**
+**1. Purpose of the course**
 
-A first course can be a revenue test, a way to build an audience, or a portfolio and credibility piece. Which one is it?
+A first course can serve different ends, such as income, building an audience, or credibility for other work. What should this course do for you once it's launched?
 
-*How this changes the plan:* For revenue, the plan prices the course and builds a sales page and a launch sequence. For audience, it makes the course free or cheap and focuses on email signups. For credibility, it keeps the course small and focuses on student results.
+*How this changes the plan:* If the goal is income, the plan centers on pricing and sales proof. If it's audience or credibility, it centers on reach and completion, and a free or cheap launch becomes acceptable.
 
-> **Recommended:** A paid revenue test, because "launch" and "my first one" suggest you want to learn whether people will pay. This is my default, not something you told me.
-
----
-
-**2. What "done" looks like**
-
-Which result would make you say the launch worked? For example, N paying students by a set date, or N students who finish and get a result.
-
-*How this changes the plan:* A sales number puts the effort into the audience and the offer. A completion number puts it into lesson design and student support.
-
-> **Recommended:** 20 paying students within 30 days of opening enrollment, with at least half finishing. This is my default, because I know nothing yet about your audience size.
+> **Recommended:** Earn your first paid sales and learn whether people want what you teach, because it's my default and you haven't said otherwise.
 
 ---
 
-**3. Who does the work**
+**2. Your audience today**
 
-Will you do everything yourself (filming, editing, hosting, selling, student questions)? Or do you have a person or a partner who helps or has to approve?
+Think of the last time someone asked you to teach or explain photography to them. Talk me through what happened.
 
-*How this changes the plan:* If you work alone, the plan keeps the course very small and uses simple tools. With a helper, it can split the work and run it in parallel.
+*How this changes the plan:* If people already come to you, the plan starts with them as the first buyers. If nobody does, the plan adds finding the first 20 learners before any recording.
 
-> **Recommended:** You work alone, with no one else to approve anything, because you said "my first one" and mentioned no team. This is my default.
-
----
-
-**4. What you already have**
-
-What do you have today? I mean an audience (followers, email list, past clients), your own photos to teach from, and filming gear. Roughly how many people would see an announcement?
-
-*How this changes the plan:* With no audience, the plan spends its first weeks finding the first students before it builds the course. With an audience of around 500 or more, it can build the course first and sell to them.
-
-> **Recommended:** A small audience of about 300 people, and a phone plus your own camera for filming. This is my default, a neutral value the plan doesn't lean on, and the first step measures the real number.
+> **Recommended:** Assume no one has asked you yet and you have no existing audience, because it's my default and the first step checks it.
 
 ---
 
-**5. Time and money**
+**3. Proof of demand**
 
-How many hours a week can you give this, and what is the most you will spend before the first sale? Include the platform, ads, and equipment.
+Has anyone already paid you for, or asked to pay for, photography teaching?
 
-*How this changes the plan:* With little time or money, the course is shorter and the plan uses a free or cheap platform and organic promotion. With more of either, it can include paid ads or better production.
+*How this changes the plan:* If yes, the plan builds on those people and their exact words. If no, the first step is a small demand test before you produce the full course.
 
-> **Recommended:** 6 hours a week and under $200 before the first sale. This is my default, because you called it a short course.
-
----
-
-**6. A comparable case**
-
-Think of someone like you (a photographer or a hobby teacher) who launched a first online course. Starting from where you are now, how long did it take them from the idea to the first paying student?
-
-*How this changes the plan:* This sets the scale of the timeline. A few weeks supports a lean launch, and several months means the plan needs a longer runway and early audience-building.
-
-> **Recommended:** No comparable case known. The plan starts with no base rate and uses 8 weeks from idea to enrollment opening as a placeholder it does not lean on. This is my default.
+> **Recommended:** No, nobody has paid or asked yet, because it's my default and the first step checks it.
 
 ---
 
-**7. The question that could sink it**
+**4. What "success" means**
 
-Has anyone, other than friends and family, ever asked you to teach them photography or asked how you take your photos? If so, what did they ask in their own words?
+A launch needs a number and a date to be judged against. How many paying students, within how many days of launch, would you call a success?
 
-*How this changes the plan:* If people have asked, the plan builds the course around their actual questions. If no one has, the first step is to find out whether any beginner would pay before you film anything.
+*How this changes the plan:* A higher number moves effort toward marketing and a pre-launch list. A lower one lets the plan stay light and focus on quality.
 
-> **Recommended:** No one outside friends and family has asked, so the plan tests demand first. This is my default, because I know nothing about your situation yet.
+> **Recommended:** 20 paying students within 30 days of launch, because it's my default for a first course with no audience.
 
 ---
 
-Answer by number (for example "2: 50 students, 5: 10 hours and $500"), or say "yes to all" to accept every recommendation. The next round will be the last. It will have a short sketch of the plan, a failure exercise, a stopping date, and any choice still open, such as the platform.
+**5. Outside view**
+
+Think of people who launched a first short online course from a point like yours. How long did it take them, from starting to launch day?
+
+*How this changes the plan:* The time they took sets the plan's scale and calendar, even if it's longer than you hoped.
+
+> **Recommended:** No comparable case known, so the plan starts with no base rate, because it's my default and I won't invent a number.
+
+---
+
+**6. Who does the work**
+
+A plan fails if the people doing the work didn't agree to it. Will you do the planning, filming, editing and platform setup yourself, with no one else?
+
+*How this changes the plan:* If you're alone, the plan keeps the course small and the tools simple. If others help, the plan adds handoffs and their agreement.
+
+> **Recommended:** Yes, you do it all alone, because it's my default for a first course.
+
+---
+
+**7. Time available**
+
+The calendar depends on how much time you can give. How many hours per week can you give this course?
+
+*How this changes the plan:* Fewer hours stretch the calendar and shrink the scope. More hours allow a shorter timeline.
+
+> **Recommended:** 8 hours per week, because it's my default for someone working on this beside other commitments.
+
+---
+
+**8. Recording gear**
+
+The plan has to fit what you already own. What camera, microphone and lighting do you already have?
+
+*How this changes the plan:* If you have a phone and basic gear, the plan teaches with that and spends nothing. If you lack audio gear, the plan buys one cheap microphone first, because audio is what makes beginner courses hard to watch.
+
+> **Recommended:** A smartphone and a camera, with no dedicated microphone or lights, because it's my default and the first step checks it.
+
+---
+
+**9. Date versus polish**
+
+The date and the quality can collide. If they do, which one gives way?
+
+*How this changes the plan:* If the date holds, the plan cuts lessons first. If quality holds, the plan moves the date.
+
+> **Recommended:** The date holds and the number of lessons shrinks, because it's my default for a first course, where shipping teaches more than polishing.
+
+---
+
+**10. What stays untouched**
+
+Some things should be left alone even if they would help. Is there anything the plan must not touch, such as your existing photo work, a brand, or a price you won't go below?
+
+*How this changes the plan:* Anything you name becomes a hard limit in the plan. If there's nothing, the plan uses only the limits it derives itself.
+
+> **Recommended:** Nothing is protected, because it's my default and you haven't named anything.
+
+---
+
+Answer by number (for example "3: yes, two friends asked") or say "yes to all" to accept every recommendation. The next round is the last one. It has a short sketch of the plan, a premortem, a kill criterion, and the choice of course platform with alternatives.
 ````
 
 ## Turn 2
@@ -92,74 +122,69 @@ Answer by number (for example "2: 50 students, 5: 10 hours and $500"), or say "y
 You:
 
 ```text
-1: yes. 2: 15 paying students in the first 30 days is enough for me. 3: yes, just me. 4: about 1,200 Instagram followers, no email list, and I have a mirrorless camera and a mic. 5: 5 hours a week, $150. 6: a friend who teaches watercolor took about 4 months from the idea to her first sale. 7: yes, a few followers ask me in DMs every month, mostly 'how do you get the background blurry' and 'what settings do you use indoors'.
+1: yes. 2: I have about 1,200 Instagram followers and no email list; a few of them ask me in DMs every month, mostly 'how do you get the background blurry' and 'what settings do you use indoors'. 3: yes, nobody has paid yet. 4: 15 paying students in the first 30 days is enough for me. 5: a friend who teaches watercolor took about 4 months from the idea to her first sale. 6: yes, just me. 7: 5 hours a week, and I can spend $150 in total. 8: a mirrorless camera and a mic, no lights. 9: yes. 10: yes.
 ```
 
 expert-plan:
 
 ````markdown
-Thanks. Your DMs are the best evidence so far: people already ask the two questions the course would answer. Here is the last round.
+Thanks. That settles the purpose, what done looks like, and what the plan has to fit. This is the last round. It includes the sketch, the premortem, and the one choice still open, which is how students get the lessons.
 
-**Sketch of the plan (assuming my recommendations below)**
-
-1. **Dec 2026 to mid-Jan 2027:** Answer the two DM questions (blurry background, indoor settings) in free Instagram posts. Link to a waitlist page that collects emails, since you have no list.
-2. **Mid-Jan to Mar 2027:** Build a short course of about 5 lessons with your camera and mic, using the questions from your DMs as the outline. Offer it to the waitlist.
-3. **Late Mar 2027:** Open enrollment for 30 days. Your target is 15 paying students.
-
-**8. Where to host the course**
-
-Which should you use, given $150 and 5 hours a week?
-- **A.** A hosted course platform with a free or low-fee plan, which handles payment, video, and student access.
-- **B.** A full course suite with more features and a higher monthly fee.
-- **C.** Unlisted YouTube videos behind a payment link and a simple page. This is the cheapest option but is manual.
-
-*How this changes the plan:* A means no extra setup. B uses up most of your budget before the first sale. C saves money but costs your limited hours on handling access by hand.
-
-> **Recommended:** A, because it fits $150 and 5 hours a week. This is my default (I haven't compared prices). The first step checks current plans and fees.
+**Sketch of the plan (it assumes the recommendations below):** Before you record anything, you test demand with your 1,200 followers. You ask what they struggle with and collect emails on a waitlist, building on the two DM questions people already send you (blurry background, indoor settings). If the test passes, you build a short course of about 5 lessons on those two problems and film it with your mirrorless camera and mic. You launch on a fixed date, and the lesson count shrinks before the date moves. The aim is 15 paying students in 30 days, within 5 hours a week and $150 in total.
 
 ---
 
-**9. The premortem**
+**11. How students get the lessons**
 
-It is late March 2027, the launch is over, and it failed. List every reason you can think of, especially the ones you wouldn't usually say out loud. Also include anything that made people you know stop, such as your friend who teaches watercolor, if she nearly quit or others she knows did.
+This is the one choice that is costly to redo once students have paid. Which way should students receive the course: a hosted course platform that takes a fee per sale and has no monthly fee, a hosted platform with a monthly fee, or unlisted videos with a payment link?
 
-*How this changes the plan:* Your reasons become the plan's main failure risk and decide what the external check tests.
+*How this changes the plan:* A per-sale-fee platform keeps your upfront cost near zero and fits the $150 total. A monthly-fee platform adds a recurring cost whether or not anyone buys. Unlisted videos with a payment link are the cheapest but give students no lesson structure or progress tracking.
 
-> **Recommended:** My guess, which is a default, is that your 1,200 followers like your photos but never buy, and that the filming and editing take longer than 5 hours a week allows, so you quietly stall at lesson 3.
-
----
-
-**10. Kill criterion**
-
-Pick a state and a date. Which do you accept for stopping or re-planning?
-
-*How this changes the plan:* This sets the early checkpoint. If you miss it, the plan stops before you spend time filming.
-
-> **Recommended:** If by Jan 17, 2027 fewer than 60 people have joined the waitlist, I stop and re-plan before filming anything. It tests the likeliest cause, which is that followers won't turn into buyers. The 60 is my default: at a typical 20 to 25% waitlist-to-buyer rate, it is roughly what 15 buyers would need. It isn't measured for you.
+> **Recommended:** A hosted course platform with a per-sale fee and no monthly fee, because you stated a $150 total budget and no sales yet, so a monthly cost has nothing to pay it. I haven't compared the actual platforms, so the first step does that.
 
 ---
 
-**11. Backcast**
+**12. Launch date**
 
-It is late March 2027 and the launch succeeded. What is the one thing that most made it work?
+You haven't set a launch date, and the kill criterion needs one. On what date should the course launch?
 
-*How this changes the plan:* Your answer becomes the thing the plan protects above all else.
+*How this changes the plan:* An earlier date makes the lessons fewer and shorter. A later date allows more polish, but momentum with your followers cools.
 
-> **Recommended:** The course answered the exact questions people ask in your DMs, so it sold to people who had already asked you. This rests on your answer to question 7.
-
----
-
-**12. Enrollment date**
-
-Should enrollment open on Mar 28, 2027?
-
-*How this changes the plan:* This fixes the working schedule. A later date gives you more slack, and an earlier one forces a shorter course.
-
-> **Recommended:** Yes, Mar 28, 2027, about 4 months from now, because that is how long your friend took. The plan uses it as a placeholder, since she may have had more hours than you.
+> **Recommended:** 2027-03-27, because your friend's 4 months from idea to first sale, counted from today (2026-11-27), lands there.
 
 ---
 
-Answer by number, or say "yes to all" to accept every recommendation. After that I'll check whether anything is still open, and I'll write the plan once you confirm.
+**13. Premortem**
+
+Imagine it is 2027-03-27 and the course failed. List every reason you can think of, especially the ones you wouldn't usually say out loud.
+
+*How this changes the plan:* Each reason you give becomes a check or a limit in the plan, and the likeliest one sets the kill criterion.
+
+> **Recommended:** Followers like your photos but won't pay, and 5 hours a week runs out before the lessons are done, because those are the two risks I see in what you've told me. They're my guess, not yours.
+
+---
+
+**14. Kill criterion**
+
+A kill criterion is a state and a date: "if by this date I haven't reached this state, I stop." By what date, and with what number of waitlist signups, should you stop if demand isn't there?
+
+*How this changes the plan:* It tests the likeliest cause of failure (nobody wants to pay) before you spend the hours filming. A stricter number stops sooner and costs less. A looser one gives you more time, but you risk filming a course nobody buys.
+
+> **Recommended:** If by 2027-01-15 fewer than 30 people have joined an email waitlist for the course, you stop and re-plan, because it's my default (about 2.5% of your 1,200 followers) and you have no past conversion rate.
+
+---
+
+**15. Backcast**
+
+Imagine the course worked. What was the one thing that most made it work?
+
+*How this changes the plan:* Your answer names what must go right. The plan protects that thing first, and the external check tests it.
+
+> **Recommended:** A student gets a visible result (a blurry background) from the first lesson, because it's my default and both DM questions you get are about quick, visible results.
+
+---
+
+Answer by number or say "yes to all" to accept every recommendation. After your answers I'll ask once whether you want the plan written, or I'll check the weakest link first if one needs it.
 ````
 
 ## Turn 3
@@ -167,21 +192,19 @@ Answer by number, or say "yes to all" to accept every recommendation. After that
 You:
 
 ```text
-8: yes, A. 9: I get bored editing video and drop it; people think $49 is too much for a beginner course; I'm scared nobody buys and I look silly in front of my followers. My friend almost quit because recording took three times longer than she planned. 10: yes. 11: yes. 12: yes.
+11: yes. 12: yes. 13: I get bored editing video and drop it; people think $49 is too much for a beginner course; I'm scared nobody buys and I look silly in front of my followers. My friend almost quit because recording took three times longer than she planned. 14: yes. 15: yes.
 ```
 
 expert-plan:
 
 ````markdown
-I have what I need. Here is what the plan will use from your answers:
+I have what I need. Your premortem adds three things to the plan, and I'll treat them as defaults unless you say otherwise:
 
-- **Goal and target:** a paid first course, with 15 paying students in 30 days. Enrollment opens on Mar 28, 2027, and you work alone at 5 hours a week with a $150 budget.
-- **Audience:** 1,200 Instagram followers and no email list. The course covers the two questions people already DM you (blurry backgrounds, indoor settings).
-- **Platform:** a hosted course platform with a free or low-fee plan.
-- **Stop rule:** if fewer than 60 people have joined the waitlist by Jan 17, 2027, you stop and re-plan.
-- **Risks you named:** you get bored editing, recording takes about 3 times longer than planned (as with your friend), $49 may feel too high, and you fear looking silly if nobody buys. The plan will use these. I'll keep editing minimal and fix the price only after the waitlist test.
+- **Editing:** Because you get bored editing video, each lesson is a short, near-single-take recording with minimal cuts. Your friend's recording took three times longer than planned, so the calendar budgets 3x for recording.
+- **Price:** The $49 price is not fixed. The waitlist test also asks what people would pay, and the price is decided after that, before launch.
+- **Fear of looking silly:** The demand test starts as low-key Instagram polls and DM replies, not a big announcement. A weak result then costs you little in front of your followers.
 
-Want me to write the plan now?
+Nothing else is open. Do you want me to write the plan now?
 ````
 
 ## Turn 4
@@ -196,32 +219,61 @@ expert-plan:
 
 ````markdown
 ```
-I want to launch my first online photography course for beginners: short, paid, built around the two questions followers already ask me in DMs ("how do you get the background blurry" and "what settings do you use indoors"). The course exists to get beginners who already ask me these things to trust me enough to pay, and to reach their first sharp photo with a blurred background and a correct indoor exposure. I work alone, at 5 hours a week, with a budget of $150 before the first sale. I have about 1,200 Instagram followers, no email list, a mirrorless camera and a mic (stated by me, not measured). Today is 2026-11-27. Enrollment opens on 2027-03-28, and my goal is 15 paying students in the first 30 days.
+I want to launch my first online photography course for beginners, a short one, and I want it to get people who follow me on Instagram to pay for a first lesson set that gives them a visible result (a blurry background, good indoor settings) and to show me, within 30 days of launch, whether people will pay for what I teach. I have about 1,200 Instagram followers and no email list. A few of them DM me every month, mostly "how do you get the background blurry" and "what settings do you use indoors" (stated by me, not measured). Nobody has paid me yet. I work alone, 5 hours a week, with $150 in total, and I own a mirrorless camera and a mic but no lights. Launch date: 2027-03-27. If the date and quality collide, the date holds and lessons get cut. You are the session that runs this plan. Don't start filming-related work until the demand test passes.
 
-**Field:** Lean demand validation for a digital product (pre-selling before building), combined with instructional design for adult beginners.
+**Field:** Instructional design and launching digital products for solo creators (demand validation before production).
 
-**Done when:** 15 or more people have paid for the course within 30 days of enrollment opening (by 2027-04-27), and at least half of the paying students have finished all lessons, as shown by the platform's own export.
+**Done when:** By 2027-04-26 (30 days after launch), at least 15 people have paid for the course, and a student who has never used manual settings can follow lesson 1 and get a blurry background on their own camera. Both can be observed by a third party: the payment platform's sales count and a beginner test viewer.
 
-**Expert moves:** (1) Test demand before building. Make a waitlist, not the course, the first thing to exist, so a "no" costs two weeks and not two months. (2) Plan production with the outside view. A friend who teaches watercolor took about 4 months from idea to first sale, and her recording took three times longer than she planned (stated by me, not measured). Multiply every production estimate by 3. For courses like mine, I don't know the base rate for reaching 15 buyers from 1,200 followers and no email list. Don't invent one. (3) Design every lesson backward from one visible result for the student (one photo they take), not from a list of topics.
+**Expert moves:**
+- Run the demand test before producing anything. The reference class is first solo courses, and my one data point is a friend who teaches watercolor and took about 4 months from idea to first sale (stated by me, not measured). Beyond that, the base rate for first courses reaching their goal is unknown, and I won't invent one. What is different here: I have no email list, only 1,200 followers, so the 4 months is likely optimistic for me, not pessimistic.
+- Budget 3x the planned recording time. My friend almost quit because recording took three times longer than she planned, and I get bored editing, so lessons are short, near-single-take, minimal cuts.
+- Decide the $49 price after the waitlist test, not before. Some people think it's too much for a beginner course (stated by me, not measured), so the test asks what people would pay.
 
-**Raw material:** My real DMs, which hold the exact words followers use. Go through the DM history first and copy out every question about blur, indoor settings and beginner problems, in the askers' own words (not checked: stated by me, I haven't counted them). The platform's waitlist export and sales export. My own photos for the examples. There are no files in the working folder that the plan rests on (checked: working folder, empty at start of conversation).
+**Raw material:**
+- My Instagram DMs from the last 6 to 12 months, to count the questions people actually ask (not checked: I haven't read them; the first step does).
+- The waitlist signups and poll answers the test produces. They are the data, not my impressions of them.
+- The working folder is empty apart from a `.claude` folder (checked: ls of the work folder). The first step creates the files.
+- Platform pricing pages, read directly when comparing platforms (not checked: not opened yet).
 
-**Methods:** (1) A smoke-test pre-sell, from Bland and Osterwalder, *Testing Business Ideas*. Steps: read my DMs and write the course promise in the followers' words; publish a one-page waitlist on the chosen platform; post free Instagram answers to the two questions, each linking to the waitlist; count unique emails on 2027-01-17 against the threshold in Likely failure; poll the waitlist on the price. (2) Backward design, from Wiggins and McTighe, *Understanding by Design*. Steps: write the one photo each lesson ends with; write the check that shows the student took it; only then record the lesson. Plan 5 lessons (default: it fits about 40 hours at 5 hours a week with room for the 3x factor). Record each lesson in one take with minimal editing (trim the start and end only), because I get bored editing and drop it. Batch the recording days. Key choice: the hosting platform. I compared three options: (A) a hosted course platform with a free or low-fee plan, (B) a full course suite with a higher monthly fee, and (C) unlisted YouTube videos behind a payment link. I chose A, because it fits $150 and 5 hours a week. Don't reopen it. The exact product, its fees and whether it has a waitlist feature are `(not checked: not run; the first step checks it)`. A specific platform name is `(default: the first step finds a plan within $150 that supports waitlist, payment and video)`.
+**Methods:**
+- Demand validation with a pre-sale waitlist (the lean startup practice of testing demand before building, Eric Ries, *The Lean Startup*; the question style from Rob Fitzpatrick, *The Mom Test*). Steps in order:
+  1. Read my DMs and list every beginner question with a count.
+  2. Post an Instagram poll that offers the two most common questions as topics, and answer replies in DMs by asking about the last time they struggled with it, not "would you buy?".
+  3. Offer a free email waitlist for the course, using the lowest-cost email tool I find (default: a free tier of a newsletter tool, chosen by the first step), and ask one price question on the signup form.
+  4. Count signups against the kill criterion below.
+  5. Only if it passes, outline 5 lessons, record them, and launch.
+- Backward course design (Wiggins and McTighe, *Understanding by Design*): start from the result I want the student to get (a blurry background in lesson 1, a good indoor exposure in lesson 2), then write lessons that lead to it and nothing else.
+- Platform choice: I compared three options in the rounds: a hosted platform with a per-sale fee and no monthly fee, a hosted platform with a monthly fee, and unlisted videos with a payment link. The per-sale-fee platform won because my budget is $150 total and I have no sales yet, so a monthly cost has nothing to pay it. Don't reopen this. Use the first step to read the actual platform pricing pages and pick one that fits.
+- Recording: one lesson per sitting, 5 to 8 minutes, near-single-take, cuts only for mistakes.
 
-**External check:** A spreadsheet or small script, run by you, that counts unique emails in the platform's waitlist export and unique paid orders in its sales export and compares each against the thresholds. Pass: 60 or more unique waitlist emails by 2027-01-17, and 15 or more paid orders by 2027-04-27 with at least half of students finishing all lessons. Fail: below either number. On top of that, three beginners who are not my friends or family watch lesson 1 before the launch and each send me one photo with a blurred background. Pass: at least two of three succeed. If not, I rework the lesson before launch. Judge: those three beginners, then me.
+**External check:**
+- Runnable check: the signup count of the waitlist against the kill criterion (a number you can read from the email tool) and the paid-sales count on the platform at day 30. Pass: 30 or more signups by 2027-01-15 and 15 or more sales by 2027-04-26. Fail: anything less.
+- Person's judgment: one beginner who has never used manual settings watches lesson 1 and tries to get a blurry background on their own camera with no help from me. Pass: they get it within 15 minutes. Fail: they can't, and I re-record before launch.
 
-**Likely failure:** I get bored editing and quit around lesson 3. Recording takes three times longer than planned, as it did for my friend. The followers like my photos but don't join the waitlist or buy. People find $49 too much for a beginner course. And I'm afraid of looking silly if nobody buys. The likeliest cause is that followers like the posts but won't pay. Kill criterion: if by 2027-01-17 fewer than 60 people have joined the waitlist, stop and re-plan before filming anything. Default checkpoint: if by 2027-03-14 fewer than 5 lessons are recorded, cut to 3 lessons and keep the date. The threshold of 60 is `(default: a rough guess at a 20 to 25% waitlist-to-buyer rate; not measured for me)`.
+**Likely failure:** The most plausible cause, from my premortem: followers like my photos but won't pay, and 5 hours a week runs out before the lessons are done (this is my own guess confirmed in the rounds). It is made worse by what I said: I get bored editing and drop it, people think $49 is too much, and I'm scared nobody buys and I'll look silly in front of my followers. Kill criterion: if by 2027-01-15 fewer than 30 people have joined the email waitlist, stop and re-plan.
 
-**Off the table:** Don't film any lesson before the 2027-01-17 check passes. Don't spend more than $150 before the first sale, and don't buy gear, because I already have a camera and a mic. Don't run paid ads, because the budget doesn't cover a test. Don't add lessons beyond the two DM questions' scope, because a bigger course risks stalling at lesson 3. Don't use fake scarcity or invented testimonials, because my followers' trust is the asset I'm selling to. Deferred decisions: the price (I'll compare $29 and $49 with a one-question poll to the waitlist, decided by 2027-02-01); the exact lesson list (decided from my DM review in the first week of December 2026); and any post-launch plan such as a second cohort or a bigger course (decided after 2027-04-27).
+**Off the table:**
+- Nothing is protected beyond what follows (decided in the rounds: I named no protected items).
+- No spending above the $150 total, because that's my whole budget.
+- No big public announcement before the demand test, because a weak result would cost me in front of my followers. Use low-key polls and DM replies first.
+- No new topics beyond the questions people actually ask, because a short course that does two things well beats a long one.
+- Deferred decisions: the final price (decided after the waitlist test, before launch); the exact lesson count (decided at the outline step, at most 5); the course name (decided before launch); whether to add lights (decided only if the beginner test fails on image quality).
 
-**Not checked:** (1) My followers will join a waitlist at all, because I have no email list and no evidence yet (not checked: assumed; the first step checks it). (2) The 20 to 25% waitlist-to-buyer rate behind the threshold of 60 (not checked: default). (3) A platform plan exists that supports waitlist, payment and video within $150 (not checked: not run). (4) 5 lessons fit in about 40 hours at 5 hours a week with the 3x factor (not checked: assumed; the first step checks it). (5) The people asking in my DMs are real beginners who would pay, not people who like free advice (not checked: stated by me, not measured). The observation that would overturn the premise: people who asked me those questions in DMs, when offered the waitlist directly, don't sign up.
+**Not checked:**
+1. People who ask me in DMs would pay for a course (not checked: assumed; the first step and the waitlist test check it). This is the riskiest assumption, and the kill criterion tests it.
+2. The monthly DM counts are accurate (not checked: stated by me, not measured).
+3. 5 hours a week is enough for about 5 short lessons plus the test and launch (not checked: assumed; budget 3x on recording).
+4. A per-sale-fee platform exists that fits $150 and the budget (not checked: not opened yet).
+5. A free email tool exists that fits the waitlist (not checked: not opened yet).
+The one observation that would overturn the premise: if fewer than 30 people sign up for the waitlist by 2027-01-15, a paid beginner course isn't wanted by my current audience in this form.
 
-**First step:** This week, make a one-page waitlist on a platform plan that fits $150 and publish one free Instagram post answering "how do you get the background blurry" with the waitlist link. The same week, copy my DM history questions into a list in the followers' words. This tests the riskiest premise (that followers will act) at the lowest cost, before I film anything.
+**First step:** Read my Instagram DMs from the last 6 to 12 months and count how many different people asked each beginner question. Write the counts in a file in the work folder. If I can't find at least 10 separate people who asked, the premise is weak and I should tell you before posting anything.
 ```
 
-- **Added beyond what you asked:** the 3x production factor from your friend's experience, the default checkpoint of 3 lessons by 2027-03-14, the three-beginner lesson test, and the rule against fake scarcity or testimonials.
-- **Defaults I picked, not facts about you:** the 60-email threshold, 5 lessons, the platform choice, and comparing $29 and $49.
-- **Unverified:** whether your followers will join a waitlist, and whether a platform fits $150 and has a waitlist feature.
+- **Not in your request:** the demand test before filming, the beginner test viewer, and the 3x recording budget. They make the plan better, not bigger, but the demand test does delay filming.
+- **Unverified:** the DM counts, the platform and email tool prices, and whether 5 hours a week is enough. All of these are marked in the plan and checked in the first step.
+- **Dates:** the 2027-01-15 and 2027-03-27 dates come from the rounds, not from a calendar of yours, so check they fit your life.
 
-I can start on the first step now (reading through your DM questions into a list) if you want.
+I can start the first step now if you want.
 ````
