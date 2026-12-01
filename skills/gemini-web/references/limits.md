@@ -140,7 +140,12 @@ Tasks is the app's agent mode. The library has no parameter for it. The script s
 (index 49 of the request list) to 40, the value the app stores with a turn sent from the Tasks toggle; a
 chat turn stores nothing there. Observed on 2026-11-26: a request patched this way showed the Task card
 ("Concluido") in the app. After a task reply the script reads the stored turn back (no credits) and exits 6
-when the value is not there; a timeout, usage limit or request error is not checked, so the task may have run. A task stays in the web history and is sent at most once per run.
+when the value is not there; a usage limit or login error, and a timeout or request error with no saved answer,
+are not checked, so the task may have run. A task stays in the web history and is sent at most once per run.
+An empty streamed reply, an app error notice, a timeout or a failed request is now recovered from the saved
+conversation when its id arrived: the script reads it every 15 s until it holds more than an error notice or
+`--timeout` ends, and at least once (one task of 2026-11-30 had streamed nothing after 263 s and held a
+10,000-character answer when read later).
 
 | Task | Credits | Time |
 | --- | --- | --- |

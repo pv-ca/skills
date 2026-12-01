@@ -36,6 +36,7 @@ DEFAULT_LOG_DIR = Path.home() / ".local/share/gemini-web"
 # Convenience aliases resolved at runtime via client.resolve_model(); any other name/alias/id from --list-models also works.
 MODELS = {"hydrogen": "gemini-4-hydrogen", "neon": "gemini-neon", "carbon": "gemini-carbon"}
 LEVEL = {"low": 1, "medium": 4, "high": 2}  # request field 81; the library only knows 1 and 2, medium (4) is patched below
+TASK_POLL_S = 15  # seconds between reads of the saved conversation while a task reply is missing
 TASK_MODE_ID = 40  # request field 50 as the web app stores it for a turn sent in Tasks mode (observed 2026-11-26)
 MAX_FILES_BYTES = 300_000  # plain-text cap: a 1.78 MB text file was truncated near 380 KB without error, so text attachments stay under 300 KB
 MAX_BINARY_FILE_BYTES = 10_000_000  # 10 MB per rich/binary attachment (image, PDF, audio, video, Office/ODF/EPUB; server cap not verified)
@@ -91,9 +92,16 @@ TRANSIENT = re.compile(r"^\W*(sorry, something went wrong|i seem to be encounter
 QUOTA = re.compile(r"(usage limit|limite de uso|reached (your|the) (daily |hourly )?limit|atingiu o limite|you.ve hit).{0,200}(reset|redefin|renov|horas|hours)", re.I | re.S)
 # every candidate frame of the raw StreamGenerate body carries the id and the label of the model that answered, e.g. "4 Hydrogen High"
 LABEL = re.compile(rb'\\"[0-9a-f]{16}\\",null,null,\\"([^\\"]{1,40})\\",true')
+# the frames also open with [cid, rid]; asking for the rid, and a single escape, skips ids quoted inside a reply's text
+STREAM_CID = re.compile(rb'\[\\"(c_[0-9a-f]+)\\",\\"r_')
 MODEL_PREFIX = re.compile(r"^gemini-(?:\d+(?:\.\d+)?-)?", re.I)
 HDR = "x-goog-ext-525001261-jspb"
 PATCH = {"level": None, "task": False, "task_sent": False, "applied": False, "raw": []}  # raw: the response bodies of this process, kept in memory only
+
+
+def cid_in(body: bytes) -> str | None:
+    m = STREAM_CID.search(body)
+    return m[1].decode() if m else None
 
 
 def labels_in(body: bytes) -> list:
@@ -581,8 +589,8 @@ def format_estimate(mode: str, model: str, effort: str) -> str:
 
 
 def default_model_for_mode(mode: str) -> str:
-    """Returns the default model alias for a mode: carbon for image/video, hydrogen for text modes."""
-    return "carbon" if mode in ("image", "video") else "hydrogen"
+    """Returns the default model alias for a mode: carbon for image/video, neon for tasks, hydrogen for chat/research."""
+    return {"image": "carbon", "video": "carbon", "tasks": "neon"}.get(mode, "hydrogen")
 
 
 def validate_aspect(value: str) -> str:
@@ -1604,6 +1612,29 @@ async def _run_deep_research(c, gex, prompt: str, resolved_model, timeout: float
     return result
 
 
+async def read_stored_reply(c, cid, deadline: float) -> str:
+    """Polls the saved conversation (free reads, nothing is sent) until the newest model reply is more than an error notice.
+    At the deadline returns what it last read, which may be a notice or ""."""
+    while True:
+        try:  # at least 10 s per read: the stream may have used up the whole budget
+            stored = await asyncio.wait_for(c.fetch_latest_chat_response(cid), min(60, max(10, deadline - time.time())))
+            text = (stored.text or "").strip() if stored else ""  # None while the task is still running
+        except Exception as e:
+            print(f"gemini_web: reading the saved conversation failed ({type(e).__name__}: {str(e)[:200]})", file=sys.stderr)
+            text = ""
+        left = deadline - time.time()
+        if (text and classify_reply(text) != "transient") or left <= 0:
+            return text
+        await asyncio.sleep(min(TASK_POLL_S, left))
+
+
+def classify_reply(text: str) -> str:
+    if len(text) < 400 and QUOTA.search(text): return "limit"  # first: a quota notice can also say "something went wrong"
+    if len(text) < 200 and TRANSIENT.search(text): return "transient"
+    if len(text) < 300 and REFUSAL.search(text): return "refused"
+    return "ok" if text else "empty"
+
+
 async def one_call(c, gex, args, prompt, files, resolved_model, out_dir: Path | None = None):
     """One generate call. Returns a dict with status, text, saved paths, detail, err_kind, thoughts, cid, label, note, u0, u1, dur."""
     PATCH["raw"].clear(); PATCH["applied"] = False
@@ -1730,11 +1761,23 @@ async def one_call(c, gex, args, prompt, files, resolved_model, out_dir: Path | 
     label = next((l for b in reversed(PATCH["raw"]) for l in reversed(labels_in(b))), None)
     if status == "ok" and args.effort == "medium" and args.mode == "chat" and not PATCH["applied"]:
         status, note = "patch", "the medium-effort patch did not apply (request shape changed): the call ran at another level"
-    if status == "ok" and args.mode in ("chat", "research", "tasks"):  # quota notice comes first: it can also say "something went wrong"
-        if len(text) < 400 and QUOTA.search(text): status = "limit"
-        elif len(text) < 200 and TRANSIENT.search(text): status, detail, text = "transient", text, (text if args.mode == "tasks" else "")
-        elif len(text) < 300 and REFUSAL.search(text): status = "refused"
-        elif not text: status = "empty"
+    if status == "ok" and args.mode in ("chat", "research", "tasks"):
+        status = classify_reply(text)
+    failed = status in ("timeout", "error") and PATCH["task_sent"]  # not auth, limit or patch: nothing to read there
+    if args.mode == "tasks":  # on errors the id only survives in the raw stream: the library drops it
+        cid = cid or next(filter(None, map(cid_in, PATCH["raw"])), None)
+    if args.mode == "tasks" and (failed or status in ("empty", "transient")) and cid:  # a task can finish after the stream
+        waited = time.time()
+        stored = await read_stored_reply(c, cid, deadline)
+        kind = classify_reply(stored) if stored else ""
+        # err_kind stays set on recovery: the call log then shows that the stream had failed
+        if kind and not (failed and kind == "transient"):  # a saved error notice does not replace a timeout or error
+            after = f" after the stream failed ({err_kind})" if failed else ""
+            text, status, detail, note = stored, kind, "", ""
+            if kind != "transient":  # a saved error notice is no answer
+                print(f"gemini_web: task reply read from the saved conversation after {time.time() - waited:.0f} s{after}", file=sys.stderr)
+    if status == "transient" and args.mode in ("chat", "research", "tasks"):
+        detail, text = text, (text if args.mode == "tasks" else "")
     # a refusal or app error can come from a plain chat that ignored the patch, so those replies are confirmed too
     if args.mode == "tasks" and status in ("ok", "transient", "refused", "empty") and (not cid or await read_mode_id(c, cid) != TASK_MODE_ID):
         looked = "" if status == "ok" else f" (the reply read as {status})"
@@ -2152,8 +2195,8 @@ def selftest():
               "estimate output covers neon low, measured per-model images, and mode-level video/image fallback")
         check(lookup_estimate("video", "hydrogen", "high") == ((880, 880), True), "video quota guard fallback applies to unmeasured model")
         check(default_model_for_mode("chat") == "hydrogen" and default_model_for_mode("research") == "hydrogen"
-              and default_model_for_mode("image") == "carbon" and default_model_for_mode("video") == "carbon",
-              "default model resolves to carbon for image/video and hydrogen for chat/research")
+              and default_model_for_mode("tasks") == "neon" and default_model_for_mode("image") == "carbon" and default_model_for_mode("video") == "carbon",
+              "default model resolves to carbon for image/video, neon for tasks and hydrogen for chat/research")
         check(MEDIA_REFUSAL.search("I cannot generate this image due to policy."), "media refusal regex")
         check(CAPABILITY_UNAVAILABLE.search("Video generation is not available on your current plan."), "capability unavailable regex")
         check(not retryable("no_media") and not retryable("unsupported") and not retryable("download_error") and EXIT["unsupported"] == 6, "media retry/exit rules")
@@ -2351,6 +2394,19 @@ def selftest():
                 blocked = True
             check(blocked and len(sends) == 1 and json.loads(json.loads(sends[0]["f.req"])[1])[49] == TASK_MODE_ID
                   and not issubclass(TaskResendBlocked, Exception), "a task is sent only once, past the library's retries")
+            class Broken:  # a response that delivers one chunk and then drops
+                async def __aenter__(self): return self
+                async def __aexit__(self, *e): return False
+                async def aiter_content(self): yield b"first chunk"; raise OSError("dropped")
+            async def drain(cm):
+                async with cm as r:
+                    async for _ in r.aiter_content(): pass
+            PATCH["raw"].clear()
+            try:
+                asyncio.run(drain(_Tap(Broken()))); dropped = False
+            except OSError:
+                dropped = True
+            check(dropped and PATCH["raw"] == [b"first chunk"], "the bytes of a broken stream are kept")
         finally:
             PATCH.update(saved_patch)
             if real_curl is None: sys.modules.pop("curl_cffi.requests", None)
@@ -2361,21 +2417,55 @@ def selftest():
             def __init__(self, text): self.text = text
             async def generate_content(self, *a, **k):
                 return argparse.Namespace(text=self.text, metadata=["c_x"], thoughts="")
+            async def fetch_latest_chat_response(self, cid): return argparse.Namespace(text=self.text)
         real = usage, read_mode_id
-        got = []
+        got, real_poll = [], TASK_POLL_S
         try:
-            globals()["usage"] = fake_usage
+            globals().update(usage=fake_usage, TASK_POLL_S=0.01)
             for reply in ("I can't help with that.", "Sorry, something went wrong."):
                 for mode_id in (None, TASK_MODE_ID):
                     async def fake_read(c, cid, mode_id=mode_id): return mode_id
                     globals()["read_mode_id"] = fake_read
-                    r = asyncio.run(one_call(Replying(reply), None, ns(mode="tasks", effort=None, timeout=5), "p", [], "m"))
+                    r = asyncio.run(one_call(Replying(reply), None, ns(mode="tasks", effort=None, timeout=0.05), "p", [], "m"))
                     got.append((r["status"], r["text"] == reply))
         finally:
-            globals()["usage"], globals()["read_mode_id"] = real
+            globals().update(usage=real[0], read_mode_id=real[1], TASK_POLL_S=real_poll)
             PATCH.update(saved_patch)
         check(got == [("patch", True), ("refused", True), ("patch", True), ("transient", True)],
               "a failed task reply is still confirmed as a Task and keeps its text")
+
+        class Late:  # the stream ends empty; the saved conversation holds the answer, if any, from the second read on
+            def __init__(self, *stored, streamed=""):
+                self.stored, self.streamed, self.sends, self.reads = list(stored), streamed, 0, 0
+            async def generate_content(self, *a, **k):
+                self.sends += 1; return argparse.Namespace(text=self.streamed, metadata=["c_x"], thoughts="")
+            async def fetch_latest_chat_response(self, cid):
+                self.reads += 1; return self.stored.pop(0) if self.stored else None
+        real_poll = TASK_POLL_S
+        try:
+            globals().update(usage=fake_usage, TASK_POLL_S=0.01)
+            async def confirmed(c, cid): return TASK_MODE_ID
+            globals()["read_mode_id"] = confirmed
+            late, never = Late(None, argparse.Namespace(text="answer")), Late()
+            notice = argparse.Namespace(text="Sorry, something went wrong.")
+            noticed = Late(None, notice, argparse.Namespace(text="answer"), streamed=notice.text)
+            stuck = Late(*[notice] * 1000, streamed=notice.text)
+            refusing = Late(argparse.Namespace(text="I can't help with that."))
+            task = lambda x: asyncio.run(one_call(x, None, ns(mode="tasks", effort=None, timeout=0.2), "p", [], "m"))
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                got = [task(x) for x in (late, never, noticed, refusing, stuck)]
+                globals()["TASK_POLL_S"] = 60  # longer than the budget: the last read still happens at the deadline
+                last = task(Late(None, argparse.Namespace(text="answer")))
+        finally:
+            globals().update(usage=real[0], read_mode_id=real[1], TASK_POLL_S=real_poll)
+            PATCH.update(saved_patch)
+        check((got[0]["status"], got[0]["text"], late.sends, late.reads) == ("ok", "answer", 1, 2)
+              and "read from the saved conversation" in err.getvalue(), "an empty task reply is recovered from the saved conversation")
+        check(got[1]["status"] == "empty" and never.sends == 1 and never.reads > 1, "a task with no saved reply stays empty, sent once")
+        check((got[2]["status"], got[2]["text"], got[2]["detail"]) == ("ok", "answer", ""), "a task that streamed an error notice is recovered")
+        check(got[3]["status"] == "refused", "a saved task reply is classified like a streamed one")
+        check(got[4]["status"] == "transient" and stuck.sends == 1 and stuck.reads > 1, "a saved error notice is polled past, then reported")
+        check(last["status"] == "ok", "the saved conversation is read until the timeout ends")
 
         class Resent:
             async def generate_content(self, *a, **k):
@@ -2389,6 +2479,46 @@ def selftest():
             globals()["usage"] = real[0]
             PATCH.update(saved_patch)
         check(r["status"] == "auth" and "401" in r["detail"], "a blocked re-send reports the first send's error")
+
+        frame = lambda meta: (")]}'\n\n99\n" + json.dumps([["wrb.fr", None, json.dumps([None, meta], separators=(",", ":"))]], separators=(",", ":"))).encode()
+        check(cid_in(frame(["c_0a1b", "r_2c3d"])) == "c_0a1b" and cid_in(b"") is None
+              and cid_in(frame([None, 'quoted ["c_0a1b","r_2c3d"]'])) is None, "the conversation id is read from the raw stream")
+        class Failing(Late):  # the stream delivers the id, then fails; error None: it stalls until --timeout cancels it
+            def __init__(self, error, *stored, body=frame(["c_0a1b", "r_2c3d"]), sent=True):
+                super().__init__(*stored); self.error, self.body, self.sent = error, body, sent
+            async def generate_content(self, *a, **k):
+                self.sends += 1; PATCH["task_sent"] = self.sent; PATCH["raw"].append(self.body)
+                if self.error is None: await asyncio.sleep(5)
+                if self.error is None or self.error == "empty": return argparse.Namespace(text="", metadata=[], thoughts="")
+                raise self.error
+        class Limit(Exception): pass
+        gex = argparse.Namespace(TimeoutError=KeyError, UsageLimitExceededError=Limit, AuthError=PermissionError)
+        answer = argparse.Namespace(text="answer")
+        cases = [Failing(asyncio.TimeoutError(), answer), Failing(RuntimeError("stream lost"), answer),
+                 Failing(TaskResendBlocked("blocked"), answer), Failing(asyncio.TimeoutError()),
+                 Failing(asyncio.TimeoutError(), answer, body=b""), Failing(Limit("limit"), answer),
+                 Failing(PermissionError("401"), answer), Failing(RuntimeError("not sent"), answer, sent=False),
+                 Failing(None, answer), Failing(RuntimeError("stream lost"), *[notice] * 1000), Failing("empty", answer)]
+        try:
+            globals().update(usage=fake_usage, read_mode_id=confirmed, TASK_POLL_S=0.01)
+            got = []
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                for x in cases:
+                    PATCH.update(task_sent=False)
+                    got.append(asyncio.run(one_call(x, gex, ns(mode="tasks", effort=None, timeout=0.05), "p", [], "m")))
+        finally:
+            globals().update(usage=real[0], read_mode_id=real[1], TASK_POLL_S=real_poll)
+            PATCH.update(saved_patch)
+        check(all((r["status"], r["text"], r["cid"], r["note"], x.sends) == ("ok", "answer", "c_0a1b", "", 1)
+                  for r, x in zip(got[:3], cases)) and "after the stream failed (TimeoutError)" in err.getvalue(),
+              "a task whose stream times out or fails is recovered from the saved conversation")
+        check((got[3]["status"], got[3]["cid"]) == ("timeout", "c_0a1b"), "a failed task with nothing saved keeps its status and id")
+        check([r["status"] for r in got[4:8]] == ["timeout", "limit", "auth", "error"] and not any(x.reads for x in cases[4:8]),
+              "no saved read without an id, on a usage limit, on a login error or before the task was sent")
+        check((got[8]["status"], cases[8].reads) == ("ok", 1), "a stalled stream is read once after the deadline")
+        check(got[9]["status"] == "error" and "stream lost" in got[9]["detail"],
+              "a saved error notice does not replace the stream's failure")
+        check((got[10]["status"], got[10]["cid"]) == ("ok", "c_0a1b"), "an empty reply without an id takes it from the stream")
 
         calls = []
         async def fake_make(*a, **k): return None, None
@@ -2861,7 +2991,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--mode", choices=["chat", "tasks", "research", "image", "video"], default="chat")
     p.add_argument("--model", default=None,
-                   help="model alias (hydrogen, neon, carbon) or any model name/id shown by --list-models (default: carbon for image/video, hydrogen for chat/tasks/research)")
+                   help="model alias (hydrogen, neon, carbon) or any model name/id shown by --list-models (default: carbon for image/video, neon for tasks, hydrogen for chat/research)")
     p.add_argument("--effort", choices=list(LEVEL), default=None,
                    help="thinking level for chat mode (default: high); low is Baixo, high is Alto")
     p.add_argument("--keep", action="store_true",
