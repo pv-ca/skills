@@ -73,6 +73,10 @@ not answer quality.
 | 10 small files | all seen and cited, about 3 credits |
 | one 233 KB text file | read start, middle and end, about 46 credits |
 | one 1.78 MB text file | accepted, read only to about 22% (the model said so), about 52 credits |
+| one 500 KB / one 350 KB text file (`hydrogen` `low`, 2026-12-03, canaries at 0-100%) | 500 KB read to about 79% (cut near 390 KB, no error), 72 credits; 350 KB read whole, 81 credits |
+| 2 and 3 text files of 300 KB in one call (`hydrogen` `low`, 2026-12-03) | every file read whole: the cut is per file, not per call; 119 and 195 credits |
+| 2 text files of 300 KB in `--mode tasks` (`neon`, 2026-12-03) | both read whole, 83 credits |
+| 29 small files with code extensions in one call (php, blade.php, py, sh, js, ts, tsx, dart, vue, go, rb, java, kt, rs, c, h, cpp, cs, swift, yml, toml, ini, xml, html, css, scss, md, txt, json; 2026-12-03) | all accepted and read, 5 credits |
 | one 1.63 MB PNG image (`hydrogen` `low`, 2026-11-27) | accepted and read accurately, 3 credits |
 | one 1.07 MB 3-page PDF with embedded image + text on pages 1 and 3 (`hydrogen` `low`, 2026-11-27) | accepted, read and cited both page 1 and page 3 tokens, 4 credits |
 | small text file in `--mode tasks` (`hydrogen`, 2026-11-27) | accepted, read accurately, confirmed stored as Task (`mode_id=40`), 14 credits |
@@ -168,7 +172,7 @@ a browser, and Google's own page says it is vulnerable to prompt injection and n
 - How long attachments and Deep Research chats stay on the server.
 - Whether Deep Research can finish on this account at all, and what it costs.
 - Tasks: what the script receives when a task runs longer than the reply, uses connected apps or asks for
-  confirmation; whether effort levels work with it; its cost range (one small text attachment worked on 2026-11-27; large or binary attachments in Tasks are not verified).
+  confirmation; whether effort levels work with it; its cost range (one small text attachment worked on 2026-11-27 and two of 300 KB on 2026-12-03; binary attachments and more than 600 KB of text in Tasks are not verified).
 - Large attachments: the actual server-side size limit for images, PDFs, Office docs, audio and video (the script uses 10 MB per file / 20 MB total as a safety cap), and whether a text-heavy PDF with > 300 KB of extracted text truncates like plain text.
 - Deep Research with files: plan creation from an attached text file worked on 2026-11-27, but starting and completing a full report with attached files has not been verified.
 - The range of image and video costs: one call each was measured.

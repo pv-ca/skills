@@ -38,7 +38,8 @@ MODELS = {"hydrogen": "gemini-4-hydrogen", "neon": "gemini-neon", "carbon": "gem
 LEVEL = {"low": 1, "medium": 4, "high": 2}  # request field 81; the library only knows 1 and 2, medium (4) is patched below
 TASK_POLL_S = 15  # seconds between reads of the saved conversation while a task reply is missing
 TASK_MODE_ID = 40  # request field 50 as the web app stores it for a turn sent in Tasks mode (observed 2026-11-26)
-MAX_FILES_BYTES = 300_000  # plain-text cap: a 1.78 MB text file was truncated near 380 KB without error, so text attachments stay under 300 KB
+MAX_FILES_BYTES = 300_000  # plain-text cap per file: the cut is per file, near 390 KB, without an error (one 500 KB file read to 79%; 3 x 300 KB in one chat call and 2 x 300 KB in one Task read whole, 2026-12-03)
+MAX_TEXT_TOTAL_BYTES = 900_000  # plain-text total across --files: the most measured in one call (3 x 300 KB, read whole)
 MAX_BINARY_FILE_BYTES = 10_000_000  # 10 MB per rich/binary attachment (image, PDF, audio, video, Office/ODF/EPUB; server cap not verified)
 MAX_FILES_TOTAL_BYTES = 20_000_000  # 20 MB total across all --files attachments (safety cap aligned with MAX_REF_TOTAL_BYTES)
 MAX_PROMPT_FILE_BYTES = 300_000  # safety cap for --prompt-file aligned with MAX_FILES_BYTES
@@ -164,7 +165,7 @@ def detect_binary_attachment_kind(head: bytes, file_obj=None) -> str | None:
     or None for plain text / unrecognized files.
 
     Never relies on file extensions, so plain text (including UTF-16LE BOMs or random data prefixed with
-    PK\\x03\\x04) renamed to .pdf/.png/.docx still stays under the 300 KB silent-truncation cap.
+    PK\\x03\\x04) renamed to .pdf/.png/.docx still stays under the 300 KB per-file text cap.
     """
     if detect_image_ext(head) is not None:
         return "image"
@@ -285,13 +286,15 @@ def _validate_files_impl(
                     raise ValueError(f"{p}: empty file (the API answers HTTP 400 and the call fails)")
                 kind = detect_binary_attachment_kind(head, file_obj=f)
                 if kind is None:
-                    rem_text = MAX_FILES_BYTES - text_total
-                    if n > rem_text:
+                    if n > MAX_FILES_BYTES:
                         raise ValueError(
-                            f"plain-text or unrecognized attachments total {text_total + n} bytes, over the {MAX_FILES_BYTES} limit "
-                            f"(plain text is silently truncated above ~380 KB; only recognized images, PDFs, audio, video, and Office/ODF/EPUB documents allow up to 10 MB each)"
+                            f"{p}: plain-text or unrecognized attachment is {n} bytes, over the {MAX_FILES_BYTES} per-file limit "
+                            f"(plain text is cut silently near 390 KB per file: split it; only recognized images, PDFs, audio, video, and Office/ODF/EPUB documents allow up to 10 MB each)"
                         )
-                    cap = min(rem_text, MAX_FILES_TOTAL_BYTES - grand_total)
+                    rem_text = MAX_TEXT_TOTAL_BYTES - text_total
+                    if n > rem_text:
+                        raise ValueError(f"plain-text or unrecognized attachments total {text_total + n} bytes, over the {MAX_TEXT_TOTAL_BYTES} limit")
+                    cap = min(MAX_FILES_BYTES, rem_text, MAX_FILES_TOTAL_BYTES - grand_total)
                 else:
                     cap = min(MAX_BINARY_FILE_BYTES, MAX_FILES_TOTAL_BYTES - grand_total)
                 if n > MAX_FILES_TOTAL_BYTES - grand_total:
@@ -316,7 +319,7 @@ def _validate_files_impl(
 
 
 def check_files(paths):
-    """Validates --files: regular non-empty files (no symlinks). Plain text is capped at MAX_FILES_BYTES (300 KB total);
+    """Validates --files: regular non-empty files (no symlinks). Plain text is capped at MAX_FILES_BYTES (300 KB) per file and MAX_TEXT_TOTAL_BYTES (900 KB) in total;
     recognized binary/media/document files (image, PDF, audio, video, OOXML/ODF/EPUB/OLE2) allow up to
     MAX_BINARY_FILE_BYTES per file and MAX_FILES_TOTAL_BYTES in total.
     """
@@ -2026,6 +2029,12 @@ def selftest():
         utf16_big = t / "utf16_big.txt"; utf16_big.write_bytes(("Hello world\n" * 20_000).encode("utf-16"))
         try: check_files([utf16_big]); check(False, "UTF-16LE text over 300 KB refused")
         except ValueError: ok += 1
+        parts = []
+        for k in range(4):
+            parts.append(t / f"part{k}.md"); parts[-1].write_bytes(b"x" * 250_000)
+        check(len(check_files(parts[:3])) == 3, "three 250 KB text files accepted (the cap is per file, 750 KB in total)")
+        try: check_files(parts); check(False, "text files over 900 KB in total refused")
+        except ValueError: ok += 1
         # Real ZIP documents (OOXML .docm, renamed OOXML .bin, ODF .odt, EPUB) vs fake PK-prefixed .docx and generic .zip
         def _write_zip(dest: Path, entries: dict[str, bytes], pad_size: int = 0) -> Path:
             with zipfile.ZipFile(dest, "w", compression=zipfile.ZIP_STORED) as zf:
@@ -2067,6 +2076,14 @@ def selftest():
         except ValueError: ok += 1
         try: check_files([big_png, t / "big.txt"]); check(False, "oversized text refused even alongside valid image")
         except ValueError: ok += 1
+        seen_limits, real_copy = [], _copy_bounded_to_stage
+        globals()["_copy_bounded_to_stage"] = lambda f, d, i, name, limit, label: (seen_limits.append(limit), real_copy(f, d, i, name, limit, label))[1]
+        try:
+            with _staged_attachments([parts[0]]):
+                pass
+        finally:
+            globals()["_copy_bounded_to_stage"] = real_copy
+        check(seen_limits == [MAX_FILES_BYTES], "staging copies a text file at most to the per-file cap, not the 900 KB total")
         # TOCTOU-safe staging: copies validated bytes from nofollow fd into 0700 dir (0600 file), survives post-stage symlink swap, wipes on exit
         swap_target = t / "secret_target.txt"; swap_target.write_text("SECRET_NEVER_UPLOAD")
         stage_src = t / "safe_note.txt"; stage_src.write_text("CLEAN_CONTENT")
@@ -2997,7 +3014,7 @@ def main():
     p.add_argument("--keep", action="store_true",
                    help="keep the conversation in web history (default: temporary for chat/image; video, research and tasks always persist)")
     p.add_argument("--files", nargs="+", default=[],
-                   help="regular files to attach (chat/tasks/research; text <=300 KB total, rich/binary <=10 MB each and <=20 MB total; empty files and links are refused)")
+                   help="regular files to attach (chat/tasks/research; text <=300 KB per file and <=900 KB total, rich/binary <=10 MB each and <=20 MB total; empty files and links are refused)")
     p.add_argument("--ref", nargs="+", default=[],
                    help="reference image files for image/video modes (regular non-empty PNG, JPEG, WebP or GIF only)")
     p.add_argument("--aspect", default=None,

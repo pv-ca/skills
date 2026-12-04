@@ -1,7 +1,7 @@
 ---
 name: gemini-web
 description: >-
-  Sends text prompts, attached files (plain text up to 300 KB total; images, PDFs, Office docs, audio and video up to
+  Sends text prompts, attached files (plain text up to 300 KB per file, 900 KB total; images, PDFs, Office docs, audio and video up to
   10 MB per file / 20 MB total across chat, tasks and research), Deep Research requests, Gemini Tasks, image generation or
   reference-based image edits, and short video generation requests to the user's own logged-in Gemini web
   session through scripts/gemini_web.py, on a quota separate from Claude and from CLI model channels. Use
@@ -46,7 +46,7 @@ mode `0600` on POSIX). Read `references/auth.md` when the script exits with code
 
 - **Send clean material only.** Never put `.env` files, secrets, keys, certificates, password stores,
   database dumps, client records, personal documents or financial data in a prompt or in `--files`. The
-  script refuses symlinks, folders, empty files, plain-text or unrecognized attachments over 300,000 bytes in total, and
+  script refuses symlinks, folders, empty files, plain-text or unrecognized attachments over 300,000 bytes per file or 900,000 bytes in total, and
   rich/binary attachments (verified by magic bytes and container structure: images, PDFs, Office/ODF/EPUB docs, audio, video) over
   10 MB per file or 20 MB total, stages attachments into a private per-run `0700` temp folder (`0600` files, wiped on normal exit),
   and validates `--output` against symlinks and directories before calling.
@@ -111,8 +111,9 @@ judgment); whether higher effort improves quality is not established. Details in
   recall on 11 review cases (8 with a planted defect, 3 clean).
 - Attached Markdown or text files cost about the same as the same text pasted. Small PDFs cost about 4.5 times
   more and took about 50% longer than extracted text (cause unknown): prefer text when you can extract it.
-- Plain-text files larger than about 380 KB are cut silently (a 1.78 MB text file was read only to about 22%). A single
-  233 KB text file cost about 46 credits. The script caps plain-text attachments at 300,000 bytes in total.
+- Plain-text files larger than about 390 KB are cut silently, and the cut is per file: a 500 KB file was read to 79%,
+  while 3 files of 300 KB in one chat call and 2 in one Task came back whole (2026-12-03). A single 233 KB text file cost
+  about 46 credits. The script caps plain text at 300,000 bytes per file and 900,000 in total: split larger text.
 - Rich/binary attachments recognized by real magic bytes and container structure (images: PNG, JPEG, WebP, GIF, AVIF, HEIC/HEIF; PDFs; audio: WAV, MP3, OGG, FLAC, M4A; video: MP4, MOV, WebM, AVI; OOXML/ODF/EPUB/OLE2 documents) allow up to 10 MB per file and 20 MB total across all `--files`. On 2026-11-27 (`hydrogen` `low`), a 1.63 MB PNG (3 credits) and a 1.07 MB 3-page PDF with an embedded image and text on pages 1 and 3 (4 credits) were read completely without truncation; very long text-heavy PDFs and the actual server-side binary ceiling are not verified.
 - `--files` works in `chat`, `tasks` (trusted files only, never untrusted input), and `research` (attached on the plan-creation turn).
 - An empty file makes the whole request fail with HTTP 400; the script refuses it before sending.
