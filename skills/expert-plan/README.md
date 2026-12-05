@@ -10,7 +10,7 @@ This skill merges [grilling](https://github.com/mattpocock/skills) by Matt Pococ
 
 ## What it does
 
-Add `/expert-plan` to a task and the agent holds off on the work. First it asks you questions, then it writes a plan.
+Add `/expert-plan` to a task and the agent holds off on the work. First it asks you questions, then it writes a plan, then it starts the work.
 
 The questions come in rounds. Each round holds every question that can be asked right now, so nothing depends on an answer you have not given yet. Every question is numbered and comes with:
 
@@ -19,7 +19,7 @@ The questions come in rounds. Each round holds every question that can be asked 
 
 The agent looks up the facts it can find in your files or tools, and you make the decisions. The questions cover the things plans often fail on: what "done" means, who has to carry the work out, how long comparable work took people you know, what would make it fail, and when you would stop.
 
-It writes the plan once you say so. The plan is one prompt you can copy into this session or another one. It names the field whose standard applies and answers nine lines for it: done when, expert moves, raw material, methods, external check, likely failure, off the table, not checked, and first step. Claims it did not verify are marked as such.
+It writes the plan as soon as you answer the last round, then starts carrying it out. The plan is one prompt, so you can also copy it into another session. It names the field whose standard applies and answers nine lines for it: done when, expert moves, raw material, methods, external check, likely failure, off the table, not checked, and first step. Claims it did not verify are marked as such.
 
 The plan sets a higher standard for the job you described, within the same goal and scope, and adds no deliverables.
 
@@ -48,8 +48,8 @@ To update: `npx skills update`. Other ways to install are in the [collection's R
 
 1. Type your task and add `/expert-plan` anywhere in the message, usually at the end. A message holding only `/expert-plan` plans your previous request. Attach the files that matter.
 2. Answer by number: `1: yes. 2: no, the deadline is in March. 3: I don't know.` Or `yes to all`, which accepts every recommendation, defaults included.
-3. When it says it has what it needs, ask it to write the plan.
-4. Read the plan, correct what is wrong, then tell the agent to run it or paste it into a new session.
+3. When you answer the last round (the one that asks how the work could fail), it writes the plan and starts the work in the same reply, beginning with the plan's first step. It still asks before an action that needs your OK, such as deleting data or publishing.
+4. Read the plan as it starts. If something is wrong, say so: it follows the corrected plan. To run the plan elsewhere instead, say so in your answer to the last round.
 
 To get a good plan:
 
@@ -75,30 +75,32 @@ You type:
 I want to launch a short online photography course for beginners, my first one. /expert-plan
 ```
 
-The first round asks ten numbered questions, one decision each. One of them (the whole conversation, four turns, is in [example.md](example.md)):
+The first round asks eight numbered questions, one decision each. One of them (the whole conversation, three turns, is in [example.md](example.md)):
 
-> **2. Your audience today**
+> **5. The last time a beginner asked you for help**
 >
-> Think of the last time someone asked you to teach or explain photography to them. Talk me through what happened.
+> Talk me through the last time a beginner asked you for help with photography: who they were, what they were stuck on, and what you did.
 >
-> *How this changes the plan:* If people already come to you, the plan starts with them as the first buyers. If nobody does, the plan adds finding the first 20 learners before any recording.
+> *How this changes the plan:* A recent, concrete case sets the course topic and who it's for (for example "phone shooters who get blurry photos indoors"). No case means the plan starts by finding out what beginners actually struggle with before anything gets recorded.
 >
-> > **Recommended:** Assume no one has asked you yet and you have no existing audience, because it's my default and the first step checks it.
+> > **Recommended:** No recent case, because this is a neutral default. The plan then starts with five conversations with beginners.
 
-After two rounds of answers and a "yes, write it", the plan says, among other lines:
+After two rounds of answers, the next reply is the plan, which says, among other lines:
 
-> **Likely failure:** The most plausible cause, from my premortem: followers like my photos but won't pay, and 5 hours a week runs out before the lessons are done [...] Kill criterion: if by 2027-01-15 fewer than 30 people have joined the email waitlist, stop and re-plan.
+> Likely failure: from my premortem, three causes. [...] With about 150 story views, 15 sales means roughly 1 in 10 viewers buying, which is a high rate, so Instagram alone probably isn't enough and the direct DMs carry the plan. [...] Kill criterion: if by 15 February 2027 fewer than 5 people have paid, I stop and re-plan.
 >
-> **First step:** Read my Instagram DMs from the last 6 to 12 months and count how many different people asked each beginner question. [...]
+> First step: today, list everyone who DMed me a photography question in the last 6 months in the tracking sheet. Then send each one a personal DM offering a founding spot in the February cohort at $49 [...]
+
+In the same reply it starts that step: it drafts the DMs and the tracking sheet, and leaves the sending to you.
 
 ## It's working if
 
 - Questions arrive in numbered rounds, later ones building on your answers, and you can reply to a whole round by number.
 - It does not ask what your files already answer.
 - It never invents an answer for you. For a fact only you know, it recommends what you said, what it found, or a default marked as one.
-- The plan appears only after you confirm, and its external check does not depend on you or the model saying it went well.
+- The plan appears right after the last round, with no extra "shall I write it?" turn, and its external check does not depend on you or the model saying it went well.
 
-It is not working if the agent starts editing files, asks everything at once with no recommendations, or writes a plan that would read the same for any other task.
+It is not working if the agent starts editing files before the plan is written, asks everything at once with no recommendations, or writes a plan that would read the same for any other task.
 
 Known limits, seen in testing:
 
@@ -109,7 +111,7 @@ Known limits, seen in testing:
 
 ## Tests
 
-[evals.json](evals.json) holds the cases: a first round over a real file, a first round in Portuguese, the last round, the confirmation before writing, a plan from finished rounds, and a question about planning that must not fire the skill. Run them with `python3 scripts/eval.py expert-plan`. Results are in [CHANGELOG.md](../../CHANGELOG.md).
+[evals.json](evals.json) holds the cases: a first round over a real file, a first round in Portuguese, the last round, the plan right after the last round, a plan from finished rounds, and a question about planning that must not fire the skill. Run them with `python3 scripts/eval.py expert-plan`. Results are in [CHANGELOG.md](../../CHANGELOG.md).
 
 ## Credits
 

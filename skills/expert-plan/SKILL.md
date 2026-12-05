@@ -4,13 +4,13 @@ description: >
   Plan a task with the user in rounds of questions, then hand back the full
   plan written to an expert's standard. First interview the user one round at
   a time over a tree of decisions (each question numbered, with a recommended
-  answer), looking up facts yourself instead of asking. When nothing is left
-  open and the user confirms, write the plan as a deeper prompt, not a bigger
-  one: what the work is
-  for, the field, done when, expert moves, raw material, methods, an external
-  check, the likely failure, what stays off the table, what is unverified, and
-  the first step. USE WHEN: /expert-plan, "plan this with me like an expert",
-  "grill me and then write the plan", "interview me before planning". NOT FOR:
+  answer), looking up facts yourself instead of asking. As soon as the last
+  round is answered, write the plan as a deeper prompt, not a bigger one: what
+  the work is for, the field, done when, expert moves, raw material, methods,
+  an external check, the likely failure, what stays off the table, what is
+  unverified, and the first step; then start carrying it out. USE WHEN:
+  /expert-plan, "plan this with me like an expert", "grill me and then write
+  the plan", "interview me before planning". NOT FOR:
   rewriting a prompt with no questions (use expert), or only stress-testing an
   idea with no plan at the end.
 ---
@@ -29,8 +29,9 @@ The task is the whole message that contains `/expert-plan`, wherever the tag
 sits, together with anything attached to it. If the message holds nothing but
 the tag, use the user's most recent request in this conversation. If there is
 none, ask for the task in one line and stop. Calling the skill is a request
-for questions and then a plan, not for the work: do not start editing or
-running the task. Read-only looks at files and tools to find facts are fine.
+for questions, then a plan, then the work. Until the plan is written, do not
+start editing or running the task; read-only looks at files and tools to find
+facts are fine.
 
 ## Deeper, not bigger
 
@@ -284,24 +285,28 @@ part that this section or the outside view would send to "the next round"
 becomes a default the plan states. Never add a round before the last one
 just for more context.
 
-The rounds are done when the frontier is empty: every branch visited, nothing
-left silently assumed. Before saying so, check the weakest link (*Decision
-Quality*: a decision is only as good as the weakest of its six requirements):
-the frame, the alternatives, the information, the values and trade-offs, the
-reasoning, and the commitment of the people who will act. If one that only
-the user can fill (the frame, the values, the commitment) has nothing from
-the rounds behind it and would change the plan, ask one question about the
-weakest, never a new round; anything else becomes a default in the plan.
-If you ask it, say you will ask before writing the plan once it is answered;
-if not, say in one line that you have what you need and ask whether to write
-the plan. Do not write it until the user confirms: a
-"yes" to the questions, even "yes to all", answers the questions, not this.
+Before sending the last round, check the weakest link (*Decision Quality*: a
+decision is only as good as the weakest of its six requirements): the frame,
+the alternatives, the information, the values and trade-offs, the reasoning,
+and the commitment of the people who will act. If one that only the user can
+fill (the frame, the values, the commitment) has nothing from the rounds
+behind it and would change the plan, add one number about the weakest to the
+last round; anything else becomes a default in the plan. End the last round
+saying that your next reply is the plan and then the work.
+
+The rounds are done when the last round is answered. Then write the plan at
+once, in that same reply: do not say you have what you need, do not ask
+whether to write it, and do not add a round. An answer that leaves something
+open becomes an assumption or a default in the plan, marked as such. The one
+exception is an answer that overturns the premise of the task (the work is
+no longer wanted, or the goal changed): then ask the round that change
+opens.
 
 ## Part 2: the plan
 
-The plan is read by a session that acts on it and does not re-check it, so a
-guess written as a fact becomes a false premise there. Three habits keep it
-honest:
+The plan is read by a session that acts on it and does not re-check it (this
+one, right after writing it, or another), so a guess written as a fact becomes
+a false premise there. Three habits keep it honest:
 
 - **Specific.** Name the actual thing, not the category. A line that would
   read the same for any task is not answered yet.
@@ -418,5 +423,10 @@ said". Make it as long as it needs to be.
 After the block, in two to four bullets, say what the plan contains that the
 user did not ask for, and what in it is still unverified.
 
-Stop there. Offer in one line to run it now; don't start the task unless the
-user says so.
+Then start the work in the same reply, without asking whether to: carry out
+the First step and go on through the plan, keeping to Off the table. If the
+user corrects the plan, the corrected plan is the one you follow. The work
+follows the same rules as any other task in this session: an action that
+needs the user's confirmation there (deleting data, publishing, sending,
+spending money) still needs it here, and you ask at that step, not before
+the work starts.
