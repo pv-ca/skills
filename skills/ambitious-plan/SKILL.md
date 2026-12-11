@@ -168,9 +168,8 @@ Apply these rules to every question:
   option). Never tell the user in the closing line that certain numbers only
   they can answer.
 
-Format each round in plain Markdown with no emoji, in the user's language
-with **all labels translated** (for example in Portuguese: `*Como isso muda o
-plano:*` and `> **Recomendado:**`), numbering continuously across rounds:
+Format each round in plain Markdown with no emoji, numbering continuously
+across rounds:
 
 ```
 **1. <short label, no "?">**
@@ -287,9 +286,9 @@ Write the plan inside a single fenced block the user can copy: one opening
 paragraph stating the task, its purpose restated as a verb (in plain words
 with no "Verb:" label), the escalated target, and any approved scope change
 (paid subtraction or experimental kill deadline), followed by **Field:** and
-the nine bold unnumbered labels (**Done when:** through **First step:**) in
-the user's language. Add no extra sections (put deadlines or budgets in the
-opening paragraph or Off the table).
+the nine bold unnumbered labels (**Done when:** through **First step:**).
+Add no extra sections (put deadlines or budgets in the opening paragraph or
+Off the table).
 
 **Voice rule (strict):** Write the entire fenced block from the user (**"I"**)
 instructing the executing session (**"you"**). Example: write *"before you

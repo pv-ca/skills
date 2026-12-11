@@ -227,8 +227,7 @@ Format a round like so, in plain Markdown with no emoji:
 ```
 
 Word each question so "yes" accepts your recommended answer: never ask "Is
-there X?" while recommending "no X". Write the round, labels included, in the
-user's language. Number questions across rounds, so a later round continues from the last
+there X?" while recommending "no X". Number questions across rounds, so a later round continues from the last
 number and the user can answer "3: no, ..." without ambiguity. End each round
 with one line on how to answer (by number, or "yes to all", which accepts
 every recommendation, defaults included) and what the next turn does. Before
@@ -410,9 +409,7 @@ Write the plan in a single fenced block the user can copy: one paragraph
 stating the task and what it is for in the user's terms (the verb goes in
 this paragraph, in plain words with no "Verb:" label), then **Field:** and the nine
 lines, each as a bold label with a colon (**Done when:** through **First
-step:**), unnumbered so no one reads them as steps, and in the language of
-the user's messages (a phrase they quote in another language stays as quoted
-and does not switch the plan). Add no other sections: a settled limit such as a deadline or a
+step:**), unnumbered so no one reads them as steps. Add no other sections: a settled limit such as a deadline or a
 budget goes in the opening paragraph or under Off the table, so the plan
 keeps the same shape every time. Keep the provenance marks in it. Write it
 from the user ("I") to the session that will run it ("you"): "I don't
