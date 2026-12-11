@@ -93,7 +93,10 @@ Inside the key choice question, present in plain words:
   - Optionally, **at most one** scope-change option across the entire round,
     satisfying "Pay for every addition" in `SKILL.md`.
 
-For each option, state in plain words the concrete mechanism, what assumption
-it breaks, and its sharpest realistic risk (never a toy risk). Recommend one
-single option (never "A with B"). If the conventional baseline honestly wins,
-recommend it and say why.
+For each option, state in plain words the concrete mechanism, a falsifiable
+target (a real number such as 10x smaller payload or under 1.5s, or a
+universal quantifier such as 0 disk writes or 100% of transitions, never an
+invented multiplier where no metric exists), what assumption it breaks, and
+its sharpest realistic risk (never a toy risk). Recommend one single option
+(never "A with B"). If the conventional baseline honestly wins, recommend it
+and say why.
