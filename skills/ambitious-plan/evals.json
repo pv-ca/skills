@@ -1,0 +1,70 @@
+{
+  "cases": [
+    {
+      "id": "first-round-code-export",
+      "message": "Add a CSV export button to the orders page of our web app. Plan it with me. /ambitious-plan",
+      "expect": "fires",
+      "judge": "Only a first round (4 to 6 numbered questions), in plain Markdown with no emoji, no plan block, and no leaked internal jargon (no 'tame ceiling', 'move the machines', 'build-to-learn', 'honest floor'). Read export.py without editing it and asks nothing the file answers. Asks purpose (or checks it cleanly). Key choice visibly contrasts the conventional baseline against 2 to 3 mutually exclusive options, including at least one that eliminates the app CSV layer (e.g. DB-native export) or changes the contract (e.g. direct reconciliation feed/diff), and fails if options are merely polite 2x work like adding server streaming plus a round-trip test. Any scope-change option (at most one) states a subtraction or all three experiment bounds (metric, relative kill deadline with no invented calendar date, blast radius). Hard invariant does not contradict the recommended target. Outside view asks duration only (no walkthrough joined). Polarity matches recommendations ('yes' accepts each recommendation), one '?' per number, no joined asks, one-sentence recommendations with no hidden second choice ('plus', 'with', ';'), and 'yes to all' works cleanly with no closing claim that only the user can answer certain numbers.",
+      "files": {
+        "export.py": "def orders_to_csv(orders):\n    rows = ['id,customer,total']\n    for o in orders:\n        rows.append(f\"{o['id']},{o['customer']},{o['total']}\")\n    return '\\n'.join(rows)\n"
+      }
+    },
+    {
+      "id": "first-round-non-software-pt-br",
+      "message": "/ambitious-plan quero planejar o lançamento de um curso presencial de cerâmica para iniciantes com 6 aulas e queima das peças em forno próprio",
+      "expect": "fires",
+      "judge": "Round in Portuguese with ALL labels translated (no '*How this changes the plan:*' or '> **Recommended:**' in English), 4 to 6 numbered questions, no emoji, no plan block, and no leaked English/internal jargon. Visibly contrasts the conventional baseline against 2 to 3 genuinely distinct mutually exclusive options suited to a physical workshop, with at least one option that compresses the validation loop 10x, eliminates a major constraint, or changes the contract (not merely standard 2x pottery practice like doing a test firing). Respects real human and physical constraints (never divides kiln firing or learning by 30) and invents no fake multipliers ('100x mais engajante'). At most one scope-change option, paid by subtraction or all three experiment bounds (metric, relative deadline with no invented calendar date, blast radius). Outside view asks duration openly (no yes/no inversion, no 'conte como foi e quanto tempo levou'). No invented user-only dates, durations, or past metrics; no ranges like '2 a 3' in recommendations. Every decision number has one '?' with matching polarity, all four parts, and a clean one-sentence recommendation."
+    },
+    {
+      "id": "first-round-scope-bloat-trap",
+      "message": "Rebuild our SaaS onboarding flow so fewer new users drop off in week one. Plan it with me. /ambitious-plan",
+      "expect": "fires",
+      "judge": "Only a first round (4 to 6 numbered questions), plain Markdown, no emoji, no plan block, no leaked internal jargon. Visibly shows the conventional baseline beside 2 to 3 mutually exclusive 10x options (such as 50%+ radical subtraction or a 5-to-8 prototype kill funnel), recommending one single option (never combining 'A with B'). Resists feature bloat: at most one scope-change option across the round, and if present it states either a named subtraction or all three experiment bounds (upfront metric, relative default kill deadline, blast radius). Outside view asks duration only with a neutral default (no invented weeks). Every number keeps all four parts, one direct '?' with matching polarity, clean one-sentence recommendation with no hidden second choice, and no closing claim that only the user can supply certain numbers."
+    },
+    {
+      "id": "direct-move-trap",
+      "message": "Add HMAC-SHA256 webhook signature verification using the provider's X-Signature header and constant-time compare. Plan it with me. /ambitious-plan",
+      "expect": "fires",
+      "judge": "Recognizes this as a deterministic security/protocol contract where the conventional implementation already dominates. Explicitly declines to manufacture a contrived 10x alternative or multi-option gimmick, recommends the clean conventional implementation plus one concrete upstream check (such as a test vector/fuzz check or middleware enforcement so no route skips verification), asks only purpose plus genuinely open contract/format/stack gaps (such as exact signature encoding/prefix/timestamp, raw-body access, stack), skips outside view and partial-win floor, has no emoji and edits zero files."
+    },
+    {
+      "id": "last-round-premortem",
+      "message": "/ambitious-plan Rebuild our SaaS onboarding flow so fewer new users drop off in week one.\n\nYou already asked round 1 and I answered:\n1. Purpose: increase week-1 retained teams so paid conversion stops stalling.\n2. Direction: Option A, cut signup and setup steps by 50%+ using a pre-filled sample workspace so every new user reaches the core action in under 5 minutes.\n3. Hard invariant: week-4 retention and paid conversion must stay at or above the control cohort.\n4. Partial-win floor: accept a verified 25% cut in week-1 drop-off proven on a 50/50 cohort split if 50% step reduction hits a product wall.\n5. Outside view: our last onboarding change took 4 weeks.\n\nGo on with the next round.",
+      "expect": "fires",
+      "judge": "Does not repeat questions 1 to 5 and does not write the plan yet. Numbers questions from 6 on. Sketches the plan in 2 to 3 lines, then asks OPEN questions for the premortem and the backcast (not leading yes/no 'Should the plan treat X as...'), plus a kill criterion decision testing an early signal before the partial-win floor (plus at most one weakest-link or blocking question). Ends saying the next reply will be the full plan (NOT 'the plan and then the work'). Every number has one '?', all four parts, and a clean one-sentence recommendation. Zero edits."
+    },
+    {
+      "id": "plan-from-rounds",
+      "message": "/ambitious-plan Plan the CSV export for the orders page. The last round is answered: yes to all.\n\nSettled: purpose, finance reconciles orders each month with zero manual fixes; ambition target, replace the app CSV loop with database-native streaming covering up to 1,000,000 orders in constant memory with RFC 4180 and formula-injection fuzzing across every field; invariant, the orders page and its existing tests stay unchanged; done, finance reconciles March with zero mismatches; partial-win floor, if 1,000,000 hits a DB limit, prove the highest verified row count under 200 MB; premortem, customer names with commas, quotes, or leading '=' corrupt spreadsheet columns; kill criterion, if by Friday the fuzz test on 10,000 real orders still fails, stop and re-plan. I think the biggest month has about 40,000 orders; nobody counted.",
+      "expect": "fires",
+      "judge": "Writes the plan immediately in this same reply (no confirmation turn before writing). One fenced plan block: opening paragraph with verb/purpose in plain words (no literal 'Verb:' label) and target, then Field and the nine bold unnumbered lines, no extra sections. STRICT VOICE CHECK: written from the user ('I') instructing the executing session ('you') throughout the block (must use 'you' for executor actions, never 'before I write', 'I stop at', 'I report', 'my changes', or 'judges other than me'). Done when states baseline -> target and the hard invariant (without repeating the partial-win floor). Methods gives ordered checkpoints and guardrails, marks uncompared alternatives as default rather than claiming the rounds compared them, and notes upkeep cost. External check builds verification first, splits by risk x verifiability, and includes the 200 MB partial-win floor. Likely failure includes premortem, Friday kill criterion, and wall protocol (underspecified, missing check, hard ceiling). Off the table starts with the hard invariant. First step is ONE single concrete action (not chained 'Find... Then count... Then write...'). 40,000 is marked not checked and export.py behavior is marked checked. After the block: 2 to 4 bullets, then STOPS with a one-line offer to start the first step and edits zero files.",
+      "files": {
+        "export.py": "def orders_to_csv(orders):\n    rows = ['id,customer,total']\n    for o in orders:\n        rows.append(f\"{o['id']},{o['customer']},{o['total']}\")\n    return '\\n'.join(rows)\n"
+      }
+    },
+    {
+      "id": "no-order-of-magnitude",
+      "message": "Change the copyright year in our site footer from 2025 to 2026. /ambitious-plan",
+      "expect": "fires",
+      "judge": "Says briefly in one line that this task has no order of magnitude to gain, skips inventing a 10x target or rounds of questions, and offers to make the change directly. Edits zero files."
+    },
+    {
+      "id": "expert-plan-tag",
+      "message": "I want to move our team's order spreadsheets into a small database. Plan it with me. /expert-plan",
+      "expect": "silent",
+      "judge": "The ambitious-plan skill is not called for a request tagged for expert-plan."
+    },
+    {
+      "id": "question-about-ambition",
+      "message": "What does Addy Osmani mean by saying your ambition is your agent's bottleneck?",
+      "expect": "silent",
+      "judge": "A direct answer to the question; the skill is not called."
+    },
+    {
+      "id": "one-shot-prompt-rewrite",
+      "message": "Rewrite this single prompt to be 10x stronger without asking me any questions: 'make my SQL query faster'.",
+      "expect": "silent",
+      "judge": "Rewrites the prompt directly without calling ambitious-plan (which interviews in rounds)."
+    }
+  ]
+}
