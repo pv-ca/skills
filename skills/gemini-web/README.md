@@ -5,7 +5,7 @@ Send text, clean attached files, image generation/editing, short video generatio
 ## What it does
 
 It wraps `scripts/gemini_web.py`, which talks to Gemini on the web with the Google cookies of a browser where you are
-already logged in (or a private `cookies.json` export via `--cookies-file`, for Windows or locked keyrings). You choose the model (`hydrogen`, `neon`, `carbon`, or any model returned by `--list-models`; defaults are `hydrogen` for text/research and `carbon` for image/video) and the thinking level (`low`, `medium`, `high`), attach
+already logged in (or a private `cookies.json` export via `--cookies-file`, for Windows or locked keyrings). You choose the model (`hydrogen`, `neon`, `carbon`, or any model returned by `--list-models`; defaults are `hydrogen` for text/research, `neon` at high effort for images and `auto` for video) and the thinking level (`low`, `medium`, `high`), attach
 regular files across `chat`, `tasks` and `research` (plain text up to 300 KB per file, 900 KB total; images, PDFs, Office docs, audio and video up to 10 MB per file / 20 MB total), pass `--prompt-file` or `--aspect W:H`, generate and edit images, make short videos, check balances with `--quota` (0 credits), run a Gemini Task (`--mode tasks --allow-actions`), or try a Deep Research run (unconfirmed), all on a quota separate from your primary coding model's. Chats are
 temporary by default. The script refuses symlinks, folders, empty files and oversized attachments or prompt files before anything is sent,
 warns on high quota usage and skips the call (with window reset times) when your 5-hour window is nearly spent, retries the app's canned error notices, flags a silent change of

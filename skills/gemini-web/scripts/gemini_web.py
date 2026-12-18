@@ -4,7 +4,7 @@
   gemini_web.py [--mode chat|tasks|research|image|video] [--model MODEL] [--effort low|medium|high] [--keep]
                 [--files F ...] [--ref IMG ...] [--aspect W:H] [--allow-actions] [--output FILE] [--output-dir DIR]
                 [--prompt TEXT | --prompt-file FILE] [--timeout S] [--browser auto|edge|chrome|...]
-                [--cookies-file FILE] [--list-models] [--quota] [--estimate] [--selftest]
+                [--cookies-file FILE] [--list-models] [--quota] [--trail CID] [--estimate] [--selftest]
 
 The session comes from the Google cookies of a browser where you are logged in to gemini.google.com (browser-cookie3),
 or from a private JSON cookie export (--cookies-file / $GEMINI_WEB_COOKIES_FILE / ~/.local/share/gemini-web/cookies.json).
@@ -12,7 +12,7 @@ Install the dependencies with: pip install -r requirements.txt
 Diagnostics go to stderr, the reply (or saved media paths, one per line) to stdout (or --output / --output-dir).
 
 Exit codes:
-  0 reply, saved media paths, --estimate, --quota, or --list-models
+  0 reply, saved media paths, --estimate, --quota, --trail, or --list-models
   1 empty reply, no generated media after retries, download error, missing quota data, or API error
   2 bad arguments, bad file/prompt-file/cookies-file/reference image, unknown model, missing dependency, or auth failure
   3 canned refusal or media policy refusal that survived two retries
@@ -37,6 +37,14 @@ DEFAULT_LOG_DIR = Path.home() / ".local/share/gemini-web"
 MODELS = {"hydrogen": "gemini-4-hydrogen", "neon": "gemini-neon", "carbon": "gemini-carbon"}
 LEVEL = {"low": 1, "medium": 4, "high": 2}  # request field 81; the library only knows 1 and 2, medium (4) is patched below
 TASK_POLL_S = 15  # seconds between reads of the saved conversation while a task reply is missing
+# A Task that starts subagents first returns a short notice ("I've launched four review agents ... once they report back");
+# the real answer arrives minutes later as a new model turn (notices seen 2026-12-17: 138 to 321 chars). A run can post a
+# second notice ("now cross-examining ... before I reconcile") before the answer, so the wait skips notices too.
+INTERIM_AGENTS = re.compile(r"\b(sub-?agents?|agents?|reviewers?|lenses|revisores|subagentes|agentes|especialistas)\b", re.I)
+INTERIM_WAIT = re.compile(r"\b(once|as soon as|when) (they|both|all|each|these|the \w+)\b.{0,40}\b(finish|report|complete|are done|'re done)|"
+                          r"\bbefore (I |we )?(reconcil|synthesi[sz]|consolidat|challeng|cross-examin|deliver)\w*|"
+                          r"\bwaiting (for|on) (all|both|the|their|these|those) (\w+ )?(sub-?agents?|agents|reports|results|reviews|findings)\b|"
+                          r"\b(assim que|quando) (eles |todos |ambos )?(conclu[ií]rem|terminarem|finalizarem)", re.I)
 TASK_MODE_ID = 40  # request field 50 as the web app stores it for a turn sent in Tasks mode (observed 2026-11-26)
 MAX_FILES_BYTES = 300_000  # plain-text cap per file: the cut is per file, near 390 KB, without an error (one 500 KB file read to 79%; 3 x 300 KB in one chat call and 2 x 300 KB in one Task read whole, 2026-12-03)
 MAX_TEXT_TOTAL_BYTES = 900_000  # plain-text total across --files: the most measured in one call (3 x 300 KB, read whole)
@@ -65,7 +73,7 @@ ESTIMATED_CREDITS = {
     ("image", "carbon", "high"): (3, 3),
     ("image", "auto", "high"): (3, 3),
     ("image", "hydrogen", "high"): (30, 30),
-    ("image", "neon", "high"): (31, 31),
+    ("image", "neon", "high"): (25, 90),  # 4 calls 2026-11-24 to 2026-12-09 (Nano Banana 2.1): 25, 31, 37, 88
     ("video", "carbon", "high"): (880, 880),
     ("tasks", "hydrogen", "high"): (22, 22),  # one web-search task, 2026-11-26; longer tasks surely cost more
     ("tasks", "neon", "high"): (49, 49),  # one code-review task, 2026-11-26
@@ -82,6 +90,8 @@ REQUIRED_MODULES = ("curl_cffi", "gemini_webapi", "browser_cookie3")
 REFUSAL = re.compile(r"sou (apenas|só|somente) (um|uma)|(não|nao) (consigo|posso|tenho como) (te )?ajudar|as a (large )?language model|"
                      r"I('m| am) (just )?(a )?(text-based|language model)|I can('|no)t help with that", re.I)
 MEDIA_REFUSAL = re.compile(
+    # Neon image, long prompt, 2026-12-17: 7 s, no credits, the same prompt drew fine on auto (media modes only)
+    r"(não|nao) fui programad[oa] para|s(ó|o) consigo gerar texto|I can only generate text|"
     r"(can('t|not)|unable to|won't|não (posso|consigo)) (generate|create|edit|make|produce|render|gerar|criar|editar) "
     r"(this |that |an? |the )?(image|picture|photo|video|clip|imagem|foto|vídeo)", re.I)
 CAPABILITY_UNAVAILABLE = re.compile(
@@ -577,8 +587,10 @@ def lookup_estimate(mode: str, model: str, effort: str) -> tuple[tuple[int, int]
 
 def format_estimate(mode: str, model: str, effort: str) -> str:
     """Formats the known credit estimate without making any network calls."""
-    tok, eff = model_label_token(model), (effort if mode == "chat" else "n/a")
+    tok, eff = model_label_token(model), (effort if mode in ("chat", "image") else "n/a")
     est, fallback = lookup_estimate(mode, model, effort)
+    if est is not None and mode == "image" and effort == "low":
+        eff = "low (estimate measured at high)"
     if est is None:
         return (f"mode={mode} model={tok} effort={eff}: estimated credits=unmeasured "
                 "(no measured data for this combination; 5h window guard still applies)")
@@ -592,8 +604,9 @@ def format_estimate(mode: str, model: str, effort: str) -> str:
 
 
 def default_model_for_mode(mode: str) -> str:
-    """Returns the default model alias for a mode: carbon for image/video, neon for tasks, hydrogen for chat/research."""
-    return {"image": "carbon", "video": "carbon", "tasks": "neon"}.get(mode, "hydrogen")
+    """Returns the default model alias for a mode: neon for image and tasks, auto for video, hydrogen for chat/research.
+    Carbon left the PRO account's model list by 2026-12-17 (it shows locked in the app), so it is no default."""
+    return {"image": "neon", "video": "auto", "tasks": "neon"}.get(mode, "hydrogen")
 
 
 def validate_aspect(value: str) -> str:
@@ -712,6 +725,10 @@ def prepare_prompt(prompt: str, mode: str, aspect: str | None = None) -> str:
             f"Generate the {mode} described by the following JSON specification{aspect_clause}. "
             f"Return the generated {mode} directly rather than a text reply.\n\n{clean}"
         )
+    if mode == "image":
+        # stands in for the app's "Criar imagem" tool, which the old request layout cannot switch on: without it the
+        # router sometimes answered a long prompt in text (2026-12-02, 4 of 14 carbon calls)
+        prompt = f"Generate an image (return the image itself, not a text reply):\n\n{clean}"
     if aspect:
         return f"{prompt.rstrip()}\n\nTarget aspect ratio: {aspect}."
     return prompt
@@ -758,8 +775,10 @@ def validate_args(args) -> tuple[int, str]:
             return 2, f"{args.mode} mode uses --ref for reference images, not --files"
         if args.output:
             return 2, f"{args.mode} mode writes files into --output-dir, not --output"
-        if args.effort is not None:
-            return 2, f"{args.mode} mode does not accept --effort"
+        if args.mode == "video" and args.effort is not None:
+            return 2, "video mode does not accept --effort"
+        if args.effort == "medium":  # the medium level is a patched chat request; image has only low and high
+            return 2, "image mode accepts --effort low or high"
         if args.mode == "video" and len(args.ref) > 1:
             return 2, "video mode accepts at most one --ref image"
     return 0, ""
@@ -841,6 +860,117 @@ async def read_mode_id(c, cid):
     except Exception as e:
         print(f"gemini_web: reading the stored turn failed ({type(e).__name__}: {str(e)[:200]})", file=sys.stderr)
         return None
+
+
+def stored_finished(body: str):
+    """True/False from the newest turn's completion status in a conversation-turns response (2 = finalized, seen on
+    every finished turn read on 2026-12-17); None when it cannot be read."""
+    for line in body.split("\n"):
+        if not line.startswith("[["):
+            continue
+        try:
+            parts = json.loads(line)
+        except ValueError:
+            continue
+        for part in parts:
+            try:
+                if part[0] == "wrb.fr":
+                    return json.loads(part[2])[0][0][3][0][0][8][0] == 2
+            except (ValueError, TypeError, IndexError, KeyError):
+                continue
+    return None
+
+
+async def read_finished(c, cid, deadline: float):
+    """Free read: is the newest turn finalized? None when it cannot be read."""
+    try:
+        from gemini_webapi.constants import GRPC
+        from gemini_webapi.types import RPCData
+        payload = json.dumps([cid, 1, None, 1, [1], [4], None, 1])
+        rpc = RPCData(rpcid=GRPC.LIST_CONVERSATION_TURNS, payload=payload)
+        r = await asyncio.wait_for(c._batch_execute([rpc]), min(60, max(10, deadline - time.time())))
+        return stored_finished(r.text)
+    except Exception as e:
+        print(f"gemini_web: reading the turn status failed ({type(e).__name__}: {str(e)[:200]})", file=sys.stderr)
+        return None
+
+
+def _trail_strings(node, out: list):
+    """Appends the readable strings under node, in order: step headlines, task lists, summaries (ids and URLs left out)."""
+    if isinstance(node, list):
+        for v in node:
+            _trail_strings(v, out)
+    elif isinstance(node, str):
+        s = " ".join(node.split())
+        if " " in s and 12 <= len(s) <= 600 and not s.startswith(("http", "$")) and s not in out:
+            out.append(s)
+
+
+def stored_trail(body: str) -> list[str]:
+    """Step headlines the app shows for each model turn of a stored conversation (oldest first), from a conversation-turns
+    response: the main agent's thinking steps (turn[3][0][0][37]) and its tool and subagent events (turn[3][4]: titles,
+    steps, task lists, one-line summaries). The answer itself (turn[3][12]) and subagents' full reports are not in it.
+    Layout read from Tasks saved on 2026-12-17."""
+    lines = []
+    for line in body.split("\n"):
+        if not line.startswith("[["):
+            continue
+        try:
+            parts = json.loads(line)
+        except ValueError:
+            continue
+        for part in parts:
+            try:
+                if part[0] != "wrb.fr":
+                    continue
+                turns = json.loads(part[2])[0]
+            except (ValueError, TypeError, IndexError, KeyError):
+                continue
+            if not isinstance(turns, list):
+                continue
+            for n, turn in enumerate(reversed(turns)):
+                got = []
+                try:
+                    _trail_strings(turn[3][0][0][37], got)
+                except (TypeError, IndexError, KeyError):
+                    pass
+                try:
+                    _trail_strings(turn[3][4], got)
+                except (TypeError, IndexError, KeyError):
+                    pass
+                # the app also stores the step headlines joined into one string: keep the separate ones
+                got = [s for s in got if sum(o in s for o in got if o != s) < 2]
+                if got:
+                    lines.append(f"## model turn {n}")
+                    lines += [f"- {s}" for s in got]
+    return lines
+
+
+async def run_trail(args):
+    """Prints the step trail of a stored conversation (free read)."""
+    with _isolated_cookie_cache():
+        c = None
+        try:
+            try:
+                c, _ = await make_client(args.browser, args.timeout, cookies_file=getattr(args, "cookies_file", None))
+            except ImportError as e:
+                print(f"gemini_web: missing dependency ({e}); run: pip install -r requirements.txt", file=sys.stderr); return 2
+            except Exception as e:
+                print(f"gemini_web: authentication failed ({type(e).__name__}: {e})", file=sys.stderr); return 2
+            from gemini_webapi.constants import GRPC
+            from gemini_webapi.types import RPCData
+            payload = json.dumps([args.trail, 10, None, 1, [1], [4], None, 1])
+            try:
+                r = await asyncio.wait_for(c._batch_execute([RPCData(rpcid=GRPC.LIST_CONVERSATION_TURNS, payload=payload)]), 60)
+            except Exception as e:
+                print(f"gemini_web: reading the conversation failed ({type(e).__name__}: {str(e)[:200]})", file=sys.stderr); return 1
+            lines = stored_trail(r.text)
+            if not lines:
+                print(f"gemini_web: no step trail found in {args.trail}", file=sys.stderr); return 1
+            print("\n".join(lines))
+            return 0
+        finally:
+            await _close_client(c)
 
 
 def guard_task_send(data):
@@ -1631,6 +1761,33 @@ async def read_stored_reply(c, cid, deadline: float) -> str:
         await asyncio.sleep(min(TASK_POLL_S, left))
 
 
+def is_interim(text: str) -> bool:
+    """True for a Task's notice that subagents started and the answer will follow in a later turn."""
+    return len(text) < 1200 and bool(INTERIM_AGENTS.search(text)) and bool(INTERIM_WAIT.search(text))
+
+
+async def wait_final_reply(c, cid, interim: str, deadline: float) -> str:
+    """Polls the saved conversation (free reads) until a reply other than the interim notice reads the same twice.
+    Returns "" if none settles before the deadline."""
+    last = ""
+    while time.time() < deadline:
+        await asyncio.sleep(min(TASK_POLL_S, max(0.0, deadline - time.time())))
+        # the newest turn can still be streaming: accept a text only when it reads the same twice and the turn was stored
+        # as finalized before that second read (2026-12-17: two equal reads 15 s apart returned 19,674 of 60,450 characters)
+        finished = await read_finished(c, cid, deadline) if last else None
+        try:
+            stored = await asyncio.wait_for(c.fetch_latest_chat_response(cid), min(60, max(10, deadline - time.time())))
+            text = (stored.text or "").strip() if stored else ""
+        except Exception as e:
+            print(f"gemini_web: reading the saved conversation failed ({type(e).__name__}: {str(e)[:200]})", file=sys.stderr)
+            continue
+        if text and text != interim.strip() and classify_reply(text) != "transient" and not is_interim(text):
+            if text == last and finished is not False:
+                return text
+            last = text
+    return ""
+
+
 def classify_reply(text: str) -> str:
     if len(text) < 400 and QUOTA.search(text): return "limit"  # first: a quota notice can also say "something went wrong"
     if len(text) < 200 and TRANSIENT.search(text): return "transient"
@@ -1661,7 +1818,8 @@ async def one_call(c, gex, args, prompt, files, resolved_model, out_dir: Path | 
             cid = ((getattr(out, "metadata", None) or [None])[0]) if out else getattr(getattr(res, "plan", None), "cid", None)
         elif args.mode == "image":
             r = await asyncio.wait_for(
-                c.generate_content(prompt, files=files or None, model=resolved_model, temporary=not args.keep, extended_thinking=False),
+                c.generate_content(prompt, files=files or None, model=resolved_model, temporary=not args.keep,
+                                   extended_thinking=args.effort != "low"),  # high is the app's Alto level
                 max(1.0, deadline - time.time()),
             )
             text = (r.text or "").strip(); cid = (r.metadata or [None])[0]; thoughts = len(r.thoughts or "")
@@ -1779,6 +1937,13 @@ async def one_call(c, gex, args, prompt, files, resolved_model, out_dir: Path | 
             text, status, detail, note = stored, kind, "", ""
             if kind != "transient":  # a saved error notice is no answer
                 print(f"gemini_web: task reply read from the saved conversation after {time.time() - waited:.0f} s{after}", file=sys.stderr)
+    if args.mode == "tasks" and status == "ok" and cid and is_interim(text):
+        print(f"gemini_web: the task started subagents; waiting for their answer (until --timeout {args.timeout} s)", file=sys.stderr)
+        final = await wait_final_reply(c, cid, text, deadline)
+        if final:
+            text, status = final, classify_reply(final)
+        else:  # the notice stays in text so it is still printed; the cid lets the caller read the answer later
+            status, err_kind, note = "timeout", "SubagentsPending", f"subagents had not answered by --timeout; read the conversation {cid} later"
     if status == "transient" and args.mode in ("chat", "research", "tasks"):
         detail, text = text, (text if args.mode == "tasks" else "")
     # a refusal or app error can come from a plain chat that ignored the patch, so those replies are confirmed too
@@ -2206,21 +2371,88 @@ def selftest():
               and "credits=880" in format_estimate("video", "carbon", "high")
               and "credits=880" in format_estimate("video", "hydrogen", "high")
               and "credits=30" in format_estimate("image", "hydrogen", "high")
-              and "credits=31" in format_estimate("image", "neon", "high")
+              and "credits=25-90" in format_estimate("image", "neon", "high")
               and "credits=3" in format_estimate("image", "gemini-auto", "high")
               and "mode baseline" in format_estimate("image", "custom-model", "high"),
               "estimate output covers neon low, measured per-model images, and mode-level video/image fallback")
         check(lookup_estimate("video", "hydrogen", "high") == ((880, 880), True), "video quota guard fallback applies to unmeasured model")
         check(default_model_for_mode("chat") == "hydrogen" and default_model_for_mode("research") == "hydrogen"
-              and default_model_for_mode("tasks") == "neon" and default_model_for_mode("image") == "carbon" and default_model_for_mode("video") == "carbon",
-              "default model resolves to carbon for image/video, neon for tasks and hydrogen for chat/research")
+              and default_model_for_mode("tasks") == "neon" and default_model_for_mode("image") == "neon" and default_model_for_mode("video") == "auto",
+              "default model resolves to neon for image and tasks, auto for video, hydrogen for chat/research")
         check(MEDIA_REFUSAL.search("I cannot generate this image due to policy."), "media refusal regex")
+        check(_classify_no_media("Não fui programado para fazer isso. Só consigo gerar texto.", "image")[0] == "refused"
+              and retryable("refused", mode="image") and classify_reply("Não fui programado para isso.") == "ok",
+              "the text-only canned reply is a retryable refusal in image mode only")
+        interims = ["I've launched the four review agents (Security, UX) for Round 1. I'll synthesize their arguments once they report back.",
+                    "I've dispatched five independent review lenses to audit the screens. I'll synthesize their findings once they finish.",
+                    "Os quatro revisores especialistas iniciaram a análise. Assim que concluírem a primeira rodada, trago o parecer.",
+                    "Running the debate between the Defender and Attacker subagents now; I will deliver the response once they finish.",
+                    "I've dispatched three specialist subagents to analyze the problem independently before challenging each other's findings.",
+                    "Both subagents finished their independent analyses and are now cross-examining each other's proposals before I reconcile the final answer.",
+                    "Launched the Tracer, Premortem, and Contract auditor subagents in parallel to review `diff.patch`; waiting for all three reports before running the skeptic pass."]
+        check(all(map(is_interim, interims + ["Three agents are on it; I'll answer once the agents finish."])) and not is_interim("Ship it: the screen is fine.")
+              and not is_interim("Agents should retry once they finish. " * 40) and not is_interim("The reviewers agreed on two fixes.")
+              and not is_interim("worker.py:12: The agent is waiting for the lock before running cleanup, which deadlocks."),
+              "a subagent start notice is interim; a plain or long answer is not")
+
+        _cand = [None] * 38
+        _cand[37] = ["Spawning two subagents Launching the analyst", [[["Spawning two subagents  "]], [["Launching the analyst"]]]]
+        _res = [[_cand]] + [None] * 12
+        _res[4] = [[None, [["Laravel Endpoint Latency Optimization", "call_123"], ["Analyzing   outbox bloat\n", "fb2235"]],
+                    "Challenged the proposal's assumptions.", "https://fonts.gstatic.com/x y.svg"]]
+        _res[12] = [["The final answer text must not appear in the trail."]]
+        _turns = [[["c_1", "r_1"], None, ["prompt text here"], _res], [["c_1", "r_0"], None, ["older"], None]]
+        _body = ")]}'\n\n123\n" + json.dumps([["wrb.fr", "hNvQHb", json.dumps([_turns])]])
+        check(stored_trail(_body) == ["## model turn 1", "- Spawning two subagents", "- Launching the analyst", "- Laravel Endpoint Latency Optimization",
+                                      "- Analyzing outbox bloat", "- Challenged the proposal's assumptions."]
+              and stored_trail("not json") == [],
+              "trail keeps step headlines and summaries in order, drops ids, URLs, duplicates and the answer")
+        def _status_body(st):
+            return ")]}'\n" + json.dumps([["wrb.fr", "hNvQHb", json.dumps([[[["c_1", "r_1"], None, ["p"], [[[None] * 8 + [[st]]]]]]])]])
+        check(stored_finished(_status_body(2)) is True and stored_finished(_status_body(1)) is False and stored_finished("x") is None,
+              "completion status 2 reads as finished, another value as not, junk as unknown")
+
+        class _Stored:
+            def __init__(self, texts): self.texts = list(texts)
+            async def fetch_latest_chat_response(self, cid):
+                self.text = self.texts.pop(0) if len(self.texts) > 1 else self.texts[0]
+                return self
+        _poll = TASK_POLL_S
+        try:
+            globals()["TASK_POLL_S"] = 0
+            got = asyncio.run(wait_final_reply(_Stored([interims[0], interims[5], interims[5], "Final par", "Final part.", "Final part."]), "c1", interims[0], time.time() + 5))
+            none = asyncio.run(wait_final_reply(_Stored([interims[0]]), "c1", interims[0], time.time() + 0.05))
+
+            class _Streaming(_Stored):  # the same partial text twice while the turn is not finalized, then the whole answer
+                def __init__(self):
+                    super().__init__(["Part", "Part", "Part", "Part whole.", "Part whole.", "Part whole."]); self.st = [1, 1, 2]
+                async def _batch_execute(self, rpcs):
+                    return argparse.Namespace(text=_status_body(self.st.pop(0) if len(self.st) > 1 else self.st[0]))
+            _stubs = []
+            try:  # selftest runs before the venv re-exec: read_finished needs gemini_webapi's names only
+                import gemini_webapi.constants, gemini_webapi.types  # noqa: F401
+            except ImportError:
+                import types as _types
+                for _name, _attrs in (("gemini_webapi", {}), ("gemini_webapi.constants", {"GRPC": argparse.Namespace(LIST_CONVERSATION_TURNS="x")}),
+                                      ("gemini_webapi.types", {"RPCData": lambda **k: k})):
+                    if _name not in sys.modules:
+                        sys.modules[_name] = _types.ModuleType(_name); sys.modules[_name].__dict__.update(_attrs); _stubs.append(_name)
+            try:
+                whole = asyncio.run(wait_final_reply(_Streaming(), "c1", interims[0], time.time() + 5))
+            finally:
+                for _name in _stubs:
+                    sys.modules.pop(_name, None)
+        finally:
+            globals()["TASK_POLL_S"] = _poll
+        check(got == "Final part." and none == "", "the wait returns the subagents' answer once two reads agree, and nothing at the deadline")
+        check(whole == "Part whole.", "the wait does not take a stable partial text while the turn is not finalized")
         check(CAPABILITY_UNAVAILABLE.search("Video generation is not available on your current plan."), "capability unavailable regex")
         check(not retryable("no_media") and not retryable("unsupported") and not retryable("download_error") and EXIT["unsupported"] == 6, "media retry/exit rules")
         check(detect_video_ext(b"\x00\x00\x00\x1cftypisom0000") == ".mp4" and detect_video_ext(b"\x00\x00\x00\x1cftypqt  0000") == ".mov"
               and detect_video_ext(b"\x00\x00\x00\x1cftypavif0000") is None and detect_video_ext(b"\x00\x00\x00\x1cftypM4A 0000") is None, "video brands: avif and audio are not videos")
-        check("effort=n/a" in format_estimate("image", "gemini-carbon", "high") and "9-22" in format_estimate("chat", "gemini-4-hydrogen", "high"),
-              "estimate: full model names find the row, effort only shown for chat")
+        check("effort=high" in format_estimate("image", "gemini-carbon", "high") and "9-22" in format_estimate("chat", "gemini-4-hydrogen", "high")
+              and "measured at high" in format_estimate("image", "neon", "low") and "effort=n/a" in format_estimate("video", "auto", "high"),
+              "estimate: full model names find the row, effort shown for chat and image only")
 
         ns = lambda **kw: argparse.Namespace(**{**dict(mode="chat", model=None, effort=None, files=[], ref=[], allow_actions=False,
                                                         output=None, output_dir=None, aspect=None, prompt=None, prompt_file=None, timeout=600), **kw})
@@ -2228,7 +2460,9 @@ def selftest():
         check(validate_args(ns(mode="video", ref=["a.png"], aspect="9:16"))[0] == 0, "valid video args with aspect")
         check(validate_args(ns(mode="image", files=["a.txt"]))[0] == 2, "image refuses --files")
         check(validate_args(ns(mode="image", output="x.png"))[0] == 2, "image refuses --output")
-        check(validate_args(ns(mode="image", effort="low"))[0] == 2, "image refuses --effort")
+        check(validate_args(ns(mode="image", effort="high"))[0] == 0 and validate_args(ns(mode="image", effort="low"))[0] == 0
+              and validate_args(ns(mode="image", effort="medium"))[0] == 2 and validate_args(ns(mode="video", effort="high"))[0] == 2,
+              "image takes --effort low or high; medium and video refuse it")
         check(validate_args(ns(mode="video", ref=["a.png", "b.png"]))[0] == 2, "video refuses >1 --ref")
         check(validate_args(ns(mode="chat", ref=["a.png"]))[0] == 2, "chat refuses --ref")
         check(validate_args(ns(mode="chat", output_dir="out"))[0] == 2, "chat refuses --output-dir")
@@ -2606,7 +2840,11 @@ def selftest():
         check("16:9 aspect ratio" in prep_img_json_ar and json_txt in prep_img_json_ar, "JSON prompt + --aspect combined cleanly")
         check(prep_vid_ar.startswith("Generate a short video of rain.") and "9:16" in prep_vid_ar, "plain text + --aspect preserves opening verb")
         check(prep_chat_json == json_txt, "chat mode leaves JSON prompt unchanged")
-        check(prepare_prompt("{not json", "image") == "{not json" and prepare_prompt("42", "image") == "42",
+        prep_img_txt = prepare_prompt("A blue mug.", "image", aspect="4:5")
+        check(prep_img_txt.startswith("Generate an image (return the image itself") and "A blue mug." in prep_img_txt
+              and prep_img_txt.endswith("Target aspect ratio: 4:5."), "plain image prompt is framed as an image request, aspect kept")
+        check(prepare_prompt("{not json", "video") == "{not json" and prepare_prompt("42", "video") == "42"
+              and "JSON specification" not in prepare_prompt("{not json", "image"),
               "invalid JSON and JSON scalar are not wrapped as structured JSON")
         check(is_structured_json('[{"scene": 1}]') and not is_structured_json('"just a string"'), "structured JSON only matches object/array")
         # DeepSeek review regressions: deep JSON nesting, UTF-8 BOM JSON/empty, openat nofollow, distinct --output/--prompt-file
@@ -2664,6 +2902,7 @@ def selftest():
             async def _fetch_quota(self): pass
             async def _fetch_usage_info(self): pass
             async def generate_content(self, *a, **k):
+                _FakeClient.kw = k
                 cand = argparse.Namespace(generated_images=[_FakeImg(False), _FakeImg(True)])
                 return argparse.Namespace(text="", metadata=["c_partial"], thoughts="", candidates=[cand], chosen=0)
         try:
@@ -2678,6 +2917,12 @@ def selftest():
         part_res = asyncio.run(one_call(_FakeClient(), _FakeGex, ns(mode="image", model="carbon", keep=False), "draw", [], "gemini-carbon", out_dir=part_dir))
         check(part_res["status"] == "download_error" and len(part_res["saved"]) == 1 and part_res["saved"][0] in part_res["note"],
               "partial multi-image download preserves and reports saved file in note")
+        thinking = []
+        for eff in ("high", "low"):
+            asyncio.run(one_call(_FakeClient(), _FakeGex, ns(mode="image", model="neon", effort=eff, keep=False), "draw", [], "gemini-neon",
+                                 out_dir=base / f"think_{eff}"))
+            thinking.append(_FakeClient.kw["extended_thinking"])
+        check(thinking == [True, False], "image --effort high sends extended thinking, low does not")
 
         # Cross-mode swapped media detection (image gets video; video gets image; empty falls back to text classification)
         class _SwapToVideoClient(_FakeClient):
@@ -3008,9 +3253,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--mode", choices=["chat", "tasks", "research", "image", "video"], default="chat")
     p.add_argument("--model", default=None,
-                   help="model alias (hydrogen, neon, carbon) or any model name/id shown by --list-models (default: carbon for image/video, neon for tasks, hydrogen for chat/research)")
+                   help="model alias (hydrogen, neon, carbon, auto) or any model name/id shown by --list-models (default: neon for image and tasks, auto for video, hydrogen for chat/research)")
     p.add_argument("--effort", choices=list(LEVEL), default=None,
-                   help="thinking level for chat mode (default: high); low is Baixo, high is Alto")
+                   help="thinking level for chat (default: high) and image (low or high, default: high); low is Baixo, high is Alto")
     p.add_argument("--keep", action="store_true",
                    help="keep the conversation in web history (default: temporary for chat/image; video, research and tasks always persist)")
     p.add_argument("--files", nargs="+", default=[],
@@ -3031,6 +3276,7 @@ def main():
                    help="private JSON file with Google cookies (mode 0600 on POSIX; overrides --browser; env: GEMINI_WEB_COOKIES_FILE)")
     p.add_argument("--list-models", action="store_true", help="list models available on this account and exit")
     p.add_argument("--quota", action="store_true", help="print 5h and weekly quota balance without spending credits and exit")
+    p.add_argument("--trail", metavar="CID", help="print the step headlines the app shows for a saved conversation (subagent titles, steps, summaries), without spending credits, and exit")
     p.add_argument("--estimate", action="store_true", help="print expected credit range for the chosen settings and exit")
     p.add_argument("--selftest", action="store_true")
     args = p.parse_args()
@@ -3042,9 +3288,11 @@ def main():
         env_ck = os.environ.get("GEMINI_WEB_COOKIES_FILE")
         if env_ck is not None and env_ck.strip():
             args.cookies_file = env_ck
-    if args.list_models and args.quota:
-        print("gemini_web: pass either --list-models or --quota, not both", file=sys.stderr); sys.exit(2)
-    if args.list_models or args.quota:
+    if sum(map(bool, (args.list_models, args.quota, args.trail))) > 1:
+        print("gemini_web: pass only one of --list-models, --quota, --trail", file=sys.stderr); sys.exit(2)
+    if args.trail is not None and not re.fullmatch(r"c_[0-9a-f]{8,}", args.trail):
+        print("gemini_web: --trail takes a conversation id like c_0123456789abcdef", file=sys.stderr); sys.exit(2)
+    if args.list_models or args.quota or args.trail:
         if args.timeout <= 0:
             print("gemini_web: --timeout must be a positive integer", file=sys.stderr); sys.exit(2)
         if args.cookies_file is not None:
@@ -3066,6 +3314,11 @@ def main():
             sys.exit(0)
         _maybe_reexec_venv(need_browser_cookies=(args.cookies_file is None))
         sys.exit(asyncio.run(run_quota(args)))
+    if args.trail:
+        if os.environ.get("GEMINI_WEB_DRY_RUN") == "1":
+            print("## model turn 0\n- dry-run step"); sys.exit(0)
+        _maybe_reexec_venv(need_browser_cookies=(args.cookies_file is None))
+        sys.exit(asyncio.run(run_trail(args)))
     code, msg = validate_args(args)
     if code:
         print(f"gemini_web: {msg}", file=sys.stderr); sys.exit(code)

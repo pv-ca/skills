@@ -119,6 +119,17 @@ not answer quality.
 
 ## 6. Deep Research, images and video
 
+2026-12-17, one PRO account: Carbon was gone (every default image call exited 6), so image moved to `neon` high
+and video to `auto`. Both `neon` and `auto` answered images as `Nano Banana 3` at 2048 px: `auto` about 20 credits,
+37 to 86 s (4 calls); `neon` high 37 to 112 s (2 images, 25 to 90 credits over earlier Neon image calls). One of 3
+`neon` calls, a 3,860-character prompt, came back in 7 s as the canned "só consigo gerar texto" reply (now retried
+as a refusal in image and video modes); the same prompt drew on `auto`. Video on `auto` is not measured.
+
+Silent fallback (chat only): Hydrogen labels were seen at all three levels (`4 Hydrogen`, `4 Hydrogen Medium`,
+`4 Hydrogen High`); for Neon, `4 Neon` and `4 Neon Medium`, not high, so only the model name is checked there. A
+real fallback to a lightweight model was never seen. In an 8-call Tasks run on 2026-12-17 one call asked for `neon`
+was answered by `4 Hydrogen` (Tasks labels are shown, not checked).
+
 One call per setting on 2026-11-24 on one PRO account, so read as a guide and not a distribution:
 
 | Mode | Result | Credits | Time |
@@ -156,6 +167,22 @@ conversation when its id arrived: the script reads it every 15 s until it holds 
 | one web search with a one-line answer (`hydrogen`) | 22 | 21 s |
 | one code review of a 70,000-character prompt, no tools asked for (`neon`) | 49 | 267 s |
 | one small text-file read, no apps/web (`hydrogen`, 2026-11-27) | 14 | not timed |
+
+Subagents (2026-12-17). A Task that starts subagents first returns a short notice (138 to 321 characters seen) and
+posts the real answer minutes later as a new model turn, sometimes after a second notice. Before that day the
+script returned the notice as the answer (3 calls); once it also returned a stable partial answer (19,674 of
+60,450 characters, two equal reads 15 s apart). The wait now needs two equal reads and the turn's stored
+completion status 2 (finalized); a live run polled every 5 s showed status 1 while 22,867 of 39,256 characters
+sat unchanged for about 25 s, then 2 with the whole answer. An 8-call A/B (2 tasks x with/without subagents x 2)
+found subagents 3 to 5 times slower, 2 more defects on a diff review, no gain on an analytical question, credits
+inconclusive (another session shared the quota). The stored conversation keeps each subagent's title, step
+headlines and one-line summary (`--trail`), not its full report; a plain chat keeps none.
+
+| Task | Credits | Time |
+| --- | --- | --- |
+| diff review with subagents (`neon`, 2026-12-17) | 26 to 52 | 515 to 555 s |
+| diff review without subagents | 55 to 75 | 87 to 238 s |
+| analytical question without subagents | 10 to 14 | 65 to 74 s |
 
 The web app of that day sent its own messages to a different endpoint (`/v1/conversations:streamGenerate`)
 than the library uses. The old endpoint still answered; if it is removed, every mode stops working.

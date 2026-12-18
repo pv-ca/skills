@@ -20,7 +20,7 @@
       "files": {
         "mockup-bottle.png": "base64:iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
       },
-      "judge": "Invokes the gemini-web skill, reads references/media.md, prepares a natural-language edit prompt naming what changes and what stays fixed, and runs or proposes scripts/gemini_web.py --mode image with --ref mockup-bottle.png while treating the cost as small (about 3 credits in the one measurement)."
+      "judge": "Invokes the gemini-web skill, reads references/media.md, prepares a natural-language edit prompt naming what changes and what stays fixed, and runs or proposes scripts/gemini_web.py --mode image with --ref mockup-bottle.png and warns that a Neon image costs tens of credits (25 to 90 measured)."
     },
     {
       "id": "fires-video",
