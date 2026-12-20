@@ -42,19 +42,45 @@ is no 10x to gain here, skip the rounds, and offer to do the task directly.
 ## Ambition, discipline, and calibration
 
 Humans (anchored on manual time) and models (trained on cautious text) both
-default to polite 2x upgrades. Break that dual conservatism with five rules:
+default to polite 2x upgrades. A modest ask gets modest work. A 100x target
+forces a different mechanism, because no tuning of the usual one reaches it,
+and landing a third of the way there still beats a finished 2x by an order of
+magnitude. So aim past what feels reasonable. The hard invariant, the check
+built first and the partial-win floor carry the risk: they make an
+unreasonable target safe to chase and are never a reason to offer a smaller
+one. Six rules:
 
-- **Visible contrast in plain language.** In Round 1, show the conventional
-  baseline beside genuinely distinct 10x to 100x options so timidity cannot
-  hide. Speak in plain everyday words throughout the rounds: never leak
+- **Ambition bar.** Every option you offer is worth at least 10x on what the
+  purpose cares about if it works. Exactly one is the long shot, the option
+  with the largest upside: 100x, or the original problem gone altogether, by
+  a route an experienced practitioner would not name among their first
+  answers yet can defend once it is explained. The gain is counted on the
+  outcome the purpose names (or the cost or time per that outcome), never on
+  an activity that only feeds it, and the mechanism must have a plausible
+  path to the number it claims. An option that changes only the tool, or
+  only reorders the same work with all of it still done, belongs in the
+  baseline however large its number, and the long shot changes a decision:
+  what is made or promised, for whom, who initiates or decides it, or
+  whether it needs to exist at all. The usual approach done carefully is the
+  baseline and never an option, and so is the usual approach plus an extra
+  (the one paid scope-change option included, unless what it adds clears
+  this bar). Being likely to fall short is no reason to drop an option;
+  being impossible in principle, or having no test that could show it
+  failing, is.
+- **Visible contrast in plain language.** In the key choice, show the
+  conventional baseline beside genuinely distinct 10x to 100x options so
+  timidity cannot hide. Speak in plain everyday words throughout the rounds: never leak
   internal terms from this file ("tame ceiling", "move the machines",
-  "build-to-learn", "honest floor", "divide-by-30", "direct-move trap") into
-  messages to the user.
-- **Four escalation moves** (pick one or two that fit):
-  1. **Metric leap (10x to 100x):** push a real numeric metric (latency, cost,
-     error rate, throughput, manual steps) far past incremental tuning.
-  2. **Radical subtraction (50%+ cut):** deliver the required outcome with
-     half the code, steps, layers, pages, or meetings.
+  "build-to-learn", "honest floor", "divide-by-30", "direct-move trap",
+  "ambition bar", "low on the ladder") into messages to the user.
+- **Four escalation moves** (pick one or two that fit, each in its extreme
+  form before any toned-down one):
+  1. **Metric leap (100x):** push a real numeric metric (latency, cost,
+     error rate, throughput, manual steps) two orders of magnitude, far past
+     incremental tuning; 10x is the least that counts.
+  2. **Radical subtraction (the whole layer):** deliver the required outcome
+     with a whole layer of code, steps, pages, or meetings gone. A partial
+     cut counts only when it still gives 10x on the purpose.
   3. **Total systematization or proof:** cover every historical failure, case,
      endpoint, or input class, or prove/fuzz implicit invariants instead of
      spot-checking one case.
@@ -77,19 +103,25 @@ default to polite 2x upgrades. Break that dual conservatism with five rules:
      promises is not.
 - **Target, invariant, check-first.** Pair every escalated target with one
   **hard invariant** (what must stay strictly true so the work cannot cut
-  corners) and build or run verification **before** the main work. Set the
-  target to the hardest version this plan can actually verify; lower the
-  target until checks keep up and name what check unlocks the next zero.
-- **Non-software calibration:**
-  - **Compress only agent work and inherited process.** Biology, learning,
-    physical curing or firing, and third parties are real constraints.
+  corners) and build or run verification **before** the main work. Keep the
+  target high: when the check cannot keep up, the plan builds the check
+  first. Only a wall that honest checks find lowers the target, and the
+  partial-win floor says to what.
+- **Calibration outside software:**
+  - **Real limits redirect the leap, they do not cap it.** Biology, learning,
+    physical curing or firing, and third parties cannot be compressed. Aim
+    the 100x at the part of the outcome they do not govern: how much of the
+    cycle is waiting or rework, who does the work, what is promised.
   - **Slow or costly real-world checks:** when true validation takes weeks
-    (a market, an exam, a kiln), make the ambitious leap a **10x faster
-    feedback loop** (cheap pilot, test batch, rubric, real proxy) rather than
-    an uncheckable outcome claim.
-  - **No invented multipliers:** without a real numeric metric, use a
-    universal quantifier ("every", "all") or a real judge, never a made-up
-    multiplier ("100x more engaging").
+    (a market, an exam, a kiln), keep the bold target and add a **10x faster
+    feedback loop** (cheap pilot, test batch, rubric, real proxy) that can
+    kill it early. The fast loop tests the leap; it does not replace it.
+  - **Multipliers count the outcome:** results reached, failures, cost or
+    hours per result, days to the first signal. Look for that quantity in
+    the purpose before settling for a universal quantifier ("every", "all")
+    or a real judge. Never put a multiplier on what nobody can count ("100x
+    more engaging") or on an activity count that only feeds the outcome
+    ("100x more exercises done").
 
 ## Part 1: the rounds
 
@@ -100,35 +132,73 @@ asking). A hope outside the user's control is an assumption to test, not a
 given.
 
 Before Round 1, rank what the plan takes for granted by importance and
-evidence, and do quick read-only lookups to measure current baselines. Cap
-Round 1 at **4 to 6 numbered questions** covering only the highest-leverage
-open decisions:
+evidence, and do quick read-only lookups to measure current baselines.
 
-1. **Purpose:** the decision or change the work must cause (skip only if
-   already explicit in the prompt).
-2. **Key choice (direction and target):** read
-   [`references/alternatives.md`](references/alternatives.md) before drafting
-   its options. Show the conventional baseline beside two or three mutually
-   exclusive options (at least one that eliminates a layer/artifact or changes
-   the contract outside the baseline's mechanism family, and at most one
-   paid scope-change option), and recommend one. If Step 1 of
-   `alternatives.md` finds a fixed deterministic contract where the
-   conventional implementation dominates, skip items 4 and 5 below and ask
-   only purpose plus the genuinely open contract, format, or stack gaps.
-3. **Hard invariant:** one single property that must stay strictly true
-   however the target is met; if two properties could conflict (for example
-   exact byte equality vs. formula prefixing), state which one wins.
-4. **Partial-win floor:** if reality blocks the full target, what partial
-   result and verified evidence makes the user still accept the best ceiling.
-5. **Outside view:** ask openly in one sentence: "How long did comparable
-   past work take?" (with the default "no comparable case so the plan starts
-   with no base rate"). Once answered (internally, never as a promised date
-   and never on biology, physics, or third parties), divide only the
-   agent-and-process portion by about 30 to sort blockers into real
-   constraints (start first), inherited process (drop or question), and
-   missing checks (build first).
-6. **One critical fit or untouched limit** (only if it would change the plan
-   now; otherwise leave for the last round or state a default).
+**Order by what each question rests on.** A question goes out only when
+everything its options and its recommendation rest on is already settled: the
+request, a fact you found, or an answer from an earlier round, never another
+number still open in the same round. A "yes" then stays valid whatever the
+user answers to the rest of the round, and a user who picks a different
+option is never left holding a recommendation written for the one they
+turned down. Ask only decisions that would change the plan, the
+highest-leverage first, at most **6 numbers** in a round; a round of one or
+two numbers is fine. A decision that does not fit waits for the next round
+and never becomes a default for lack of room. There is no cap on the number
+of rounds: they end when no focus decision is left open, not at a count.
+
+**Context** rests on the request alone, so it goes first:
+
+- **Purpose:** the decision or change the work must cause (skip only if
+  already explicit in the prompt).
+- **Outside view:** ask openly in one sentence: "How long did comparable
+  past work take?" (with the default "no comparable case so the plan starts
+  with no base rate"). Once answered (internally, never as a promised date
+  and never on biology, physics, or third parties), divide only the
+  agent-and-process portion by about 30 to sort blockers into real
+  constraints (start first), inherited process (drop or question), and
+  missing checks (build first).
+- **One critical fit or untouched limit** (only in a round without the key
+  choice, and only if it would change the plan now). One that is the user's
+  to decide, would change the plan and is not already named inside an option
+  waits for a round after the key choice; any other is a stated default.
+
+**Key choice (direction and target)** rests on the purpose alone. When the
+request states the purpose, the key choice is in Round 1, beside the outside
+view. Only when the purpose is missing is Round 1 the context alone, with the
+key choice in the next round, built on the purpose the user gave. A purpose
+you would have to infer or word yourself counts as missing: naming the
+deliverable ("a course", "an export button") states no purpose. A fact or
+limit still open never holds the key choice back and never shares its round:
+an option it could rule out names it as the assumption that option rests on.
+If the user picks that option, the limit is not asked afterwards either; it
+enters the plan as the first open assumption, for the first step to check.
+Read [`references/alternatives.md`](references/alternatives.md) before
+drafting its options. Show the conventional baseline beside two or
+three mutually exclusive options that each clear the ambition bar (at least
+one that eliminates a layer/artifact or changes the contract outside the
+baseline's mechanism family, exactly one long shot, and at most one paid
+scope-change option). Recommend the option with the largest upside whose
+first real test is cheap: the long shot whenever it has one, never an option
+because it is the safest (`alternatives.md` covers the cases with no cheap
+test or fewer than two options).
+
+**Hard invariant and partial-win floor** rest on the direction and target
+the user chose, so they wait for the last round and never share a round with
+the key choice:
+
+- **Hard invariant:** one single property that must stay strictly true
+  however the target is met; if two properties could conflict (for example
+  exact byte equality vs. formula prefixing), state which one wins.
+- **Partial-win floor:** if reality blocks the full target, what partial
+  result and verified evidence makes the user still accept the best ceiling.
+  The floor lowers the target, never the invariant.
+
+If Step 1 of `alternatives.md` finds a fixed deterministic contract where the
+conventional implementation dominates, no key choice is open: recommend that
+implementation and ask in Round 1 only purpose plus the genuinely open
+contract, format, or stack gaps. Skip the outside view, and skip the
+partial-win floor in the last round too; the hard invariant still waits for
+the last round, once those gaps are settled.
 
 ### Question craft and single-decision check
 
@@ -163,13 +233,14 @@ Apply these rules to every question:
   default", or "plan against only the files in this directory, marked
   default").
 - **Consistent "yes to all":** read every recommendation together as if the
-  user replied "yes to all". They must agree with one another (no invariant
-  contradicting the target, no partial-win example referencing an unchosen
-  option). Never tell the user in the closing line that certain numbers only
+  user replied "yes to all". They must agree with one another and with every
+  answer already given (no invariant contradicting the settled target, no
+  partial-win floor written for a direction the user did not choose). Never tell the user in the closing line that certain numbers only
   they can answer.
 
 Format each round in plain Markdown with no emoji, numbering continuously
-across rounds:
+across rounds (a later round starts at the number after the last one already
+asked, never at 1 again):
 
 ```
 **1. <short label, no "?">**
@@ -189,25 +260,62 @@ Finding **facts** is your job (use a fresh-context subagent for wide searches
 without blocking unrelated frontier questions). Making **decisions** is the
 user's job.
 
-Once purpose, direction/target, invariant, and fit are settled, the next round
-is the **last round**: sketch the plan in two or three lines (assuming your
-recommended picks for any choice still open), then ask openly for the
-**premortem** ("Imagine the time passed and this plan failed: what plausible
-causes could explain it, including ones usually left unsaid?"), a **kill
-criterion** as a decision testing an early failure signal *before* the
-partial-win floor ("if by <date or relative milestone> <state> is not reached,
-I stop"), and openly for the **backcast** ("Imagine the work succeeded: what
-single thing most made it work?"), plus only remaining blocking choices.
+Once purpose and direction/target are settled, list the focus decisions the
+chosen direction opens or leaves open. The bar is high. A decision the user
+named as open always counts. One you found yourself counts only when the user
+would have to live with it (it changes what is made, promised or spent, or
+who is affected), no convention settles it, and changing it once the work
+has started would be costly. What a competent practitioner settles by
+convention (a config name, a format detail, a default scope, a standard
+error response) is a stated default however many there are: when your own
+recommendation would rest on convention, on what exists today or on the
+usual reading of the request, state it and do not ask. A fact you cannot
+reach is an assumption the first step checks, and a conflict between two
+properties is the hard invariant question, not a number before it. In the fixed-contract
+case the gaps asked in Round 1 are the only focus decisions. Most tasks
+therefore go straight from the key choice to the last round.
+
+The closing questions of the last
+round take five of its six numbers (four when no partial-win floor is
+asked). While more focus decisions are open than the numbers left, or the
+recommendation of a closing question would rest on one of them, ask them
+first in a round of their own, in as many rounds as it takes, each ordered
+by what it rests on, and say in the closing line that more questions follow
+before the plan. Never add a round for context alone, for a fact you can look
+up, for a detail that can wait for execution, or for a reversible or close
+call: those stay lookups, deferred items and stated defaults.
+
+When no focus decision is open, or the ones left fit in the numbers left and
+no closing question rests on them, the next round is the
+**last round**: sketch the plan in two or three lines from the direction and
+target the user settled (assuming your recommended picks for any choice still
+open), then ask the **hard invariant** and the **partial-win floor** for that
+direction and target, openly for the **premortem** ("Imagine the time passed
+and this plan failed: what plausible causes could explain it, including ones
+usually left unsaid?"), a **kill criterion** as a decision testing an early
+failure signal that shows up *before* the final result can be judged ("if by
+<date or relative milestone> <state> is not reached, I stop"), and openly for
+the **backcast** ("Imagine the work succeeded: what single thing most made it
+work?"), plus only remaining blocking choices. Every recommendation in this
+round rests on the settled direction and target alone, so each one holds
+whichever way the other numbers are answered, and no number in it may be able
+to rule out the settled direction.
 Before sending the last round, check the weakest link (frame, alternatives,
 information, trade-offs, reasoning, commitment): if one user-owned link has
 nothing behind it and would change the plan, add at most one number to this
-last round. End the last round saying that your next reply will be the full
-plan.
+last round. The cap of 6 numbers holds here too: a decision that does not
+fit goes in a round before this one, never into a default. End the last
+round saying that your next reply will be the full plan.
 
 When the last round is answered, write the plan immediately in that same reply
-(no turn asking whether to write it). Anything left open becomes a marked
-assumption or default. Open another round only if an answer overturns the
-task's premise.
+(no turn asking whether to write it). What an answer leaves open becomes a
+marked assumption or default when the first step can check it or it would
+not change the plan, and a risk that a premortem or backcast answer names
+goes into the plan's likely-failure line: neither opens a round. Open
+another round only if an answer overturns the task's premise, or leaves open
+or raises a decision that is the user's to make, that the first step cannot
+check and that would change the plan. That round asks only those decisions,
+repeats no closing question, and says the plan follows its answers.
 
 ## Part 2: the plan
 
@@ -267,7 +375,9 @@ standard applies), and write the nine lines once inside the plan:
    verified result, report the evidence for the true ceiling, and classify the
    wall as `underspecified` (vague standard), `missing check` (no valid
    verification), or `hard ceiling` (clear goal and check, still out of
-   reach). Never lower the bar silently.
+   reach). Have each wall reported as an entry for an impossible list (the
+   task, what was tried, the check that failed), so it can be retried later
+   with a sharper input or a better check. Never lower the bar silently.
 7. **Off the table.** The hard invariant first, then untouched items with
    reasons, unapproved scope expansions, and deferred decisions with when each
    gets decided.

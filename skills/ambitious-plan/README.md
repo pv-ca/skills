@@ -12,10 +12,14 @@ When you would use `expert-plan` but want to push the bar by an order of magnitu
 
 ## It's working if
 
-- Round 1 visibly contrasts the tame baseline against genuinely distinct 10x to 100x options (rejecting polite 2x upgrades).
+- The key choice visibly contrasts the tame baseline against genuinely distinct 10x to 100x options (rejecting polite 2x upgrades), in the first round when the request states the purpose and in the second when it does not.
+- Every option is worth at least 10x if it works, exactly one of them is a 100x long shot an experienced practitioner would not list first yet can defend once it is explained, and the recommendation is the boldest option whose first test is cheap, not the safest one.
+- No question shares a round with one its recommendation depends on: the hard invariant and the partial-win floor are asked only in the last round, once the direction is settled.
+- No option is the usual work done with a better tool or in a better order: those are folded into the baseline, and the long shot changes a decision (what is made or promised, for whom, who decides it, or whether it needs to exist).
+- The rounds have no fixed count: they go on while a decision that is yours and would change the plan is still open, and none becomes a default because a round was full. A task with nothing left to decide still goes straight to the last round.
 - At most one scope change is proposed per plan, always paid by a named subtraction or a build-to-learn metric and default kill date.
 - Every escalated target pairs with a hard invariant, an honest floor, and verification built before the main work.
-- Non-software plans respect biological, learning, physical, and third-party constraints instead of inventing fake 100x multipliers.
+- Non-software plans aim the leap around biological, learning, physical, and third-party constraints (never compressing them) and put multipliers only on the outcome the purpose names, never on an activity count.
 - The final reply writes the single fenced plan block with no extra sections and stops with a one-line offer to start Step 1, editing zero files.
 
 ## Example
