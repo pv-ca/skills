@@ -5,6 +5,8 @@ and when deciding whether Deep Research or Tasks fits. Everything here was measu
 2026-11-24 (Tasks on 2026-11-26) unless it says "documented" (read on Google's help pages, which were summarized by a small model,
 not quoted) or "not verified".
 
+Note (2026-12-20): since 2026-12-18 the account's everyday text model is Hélio (`--model helio`, listed as `gemini-hélio`, id `56fdd199312815e2`). It is a different model from the one this file was measured on before that date, which the account no longer lists. Everything here dated before 2026-12-18 that names no model, or is marked "earlier text model", was measured on that one: it still describes the app (file limits, Tasks, Deep Research, failure notices) but say nothing about Hélio's cost, speed or failure rate. The script finds `helio` by its id first and by the listed name second, because `gemini-hélio` is what an account in Portuguese lists; the name in another language was not seen.
+
 ## Contents
 
 1. How the quota works
@@ -38,9 +40,7 @@ Credits per successful call (a failed call cost 0 in every case seen). One run p
 
 | Setting | Credits per call | Latency (median) | Evidence |
 | --- | --- | --- | --- |
-| hydrogen low | 3.4 (questions over 7 text files), 4.9 (review prompts), 5.7 (one case, 3 runs) | 10 to 13 s | 43 calls |
-| hydrogen medium | 5 to 8.1 (screening), 6.3 (one case, 3 runs), 8.6 (48-call confirmation) | 15 s (confirmation), 19 s (screening) | 59 calls |
-| hydrogen high | 9 to 16.6 (screening), 14.3 (one case, 3 runs), 17 to 22 (earlier batch) | 29 s | 33 calls |
+| helio low, medium, high | 1 to 3 for a one-word reply; 3 and 4 for a three-bullet answer at medium (2026-12-20); longer prompts not measured | 5 to 8 s, one call 59 s | 7 calls, same cost at every level |
 | neon low | 6 | 10 s | 1 call |
 | neon medium | 43 | 68 s | 11 calls |
 | neon high | 79 | 120 s | 11 calls |
@@ -51,17 +51,8 @@ The app offers three levels. The request carries the level in field 81 of the re
 2 high) and in the model header. The `gemini-webapi` library sends only 1 and 2; `medium` is set by the
 script by rewriting both places in the outgoing request (it checks the shape and exits 6 if it cannot).
 
-On one review case, 3 runs per level, interleaved, 60 s apart:
-
-| Level | Thinking text (characters) | Latency (s) | Credits |
-| --- | --- | --- | --- |
-| low | 0, 0, 0 | 13, 29, 78 | 5.7 |
-| medium | 180, 0, 186 | 16, 71, 43 | 6.3 |
-| high | 1118, 651, 643 | 42, 22, 41 | 14.3 |
-
-High clearly changes behavior (always some thinking, about 2.5 times the cost). Medium has a weak effect:
-thinking in 2 of 3 runs at the cost of low. Latency does not separate the levels. This measures mechanics,
-not answer quality.
+What each level does on Hélio is not measured: on 2026-12-20 one-word replies cost the same
+at the three levels. On Neon, the costs in section 2 rise with the level.
 
 ## 4. Files
 
@@ -73,14 +64,14 @@ not answer quality.
 | 10 small files | all seen and cited, about 3 credits |
 | one 233 KB text file | read start, middle and end, about 46 credits |
 | one 1.78 MB text file | accepted, read only to about 22% (the model said so), about 52 credits |
-| one 500 KB / one 350 KB text file (`hydrogen` `low`, 2026-12-03, canaries at 0-100%) | 500 KB read to about 79% (cut near 390 KB, no error), 72 credits; 350 KB read whole, 81 credits |
-| 2 and 3 text files of 300 KB in one call (`hydrogen` `low`, 2026-12-03) | every file read whole: the cut is per file, not per call; 119 and 195 credits |
+| one 500 KB / one 350 KB text file (earlier text model, `low`, 2026-12-03, canaries at 0-100%) | 500 KB read to about 79% (cut near 390 KB, no error), 72 credits; 350 KB read whole, 81 credits |
+| 2 and 3 text files of 300 KB in one call (earlier text model, `low`, 2026-12-03) | every file read whole: the cut is per file, not per call; 119 and 195 credits |
 | 2 text files of 300 KB in `--mode tasks` (`neon`, 2026-12-03) | both read whole, 83 credits |
 | 29 small files with code extensions in one call (php, blade.php, py, sh, js, ts, tsx, dart, vue, go, rb, java, kt, rs, c, h, cpp, cs, swift, yml, toml, ini, xml, html, css, scss, md, txt, json; 2026-12-03) | all accepted and read, 5 credits |
-| one 1.63 MB PNG image (`hydrogen` `low`, 2026-11-27) | accepted and read accurately, 3 credits |
-| one 1.07 MB 3-page PDF with embedded image + text on pages 1 and 3 (`hydrogen` `low`, 2026-11-27) | accepted, read and cited both page 1 and page 3 tokens, 4 credits |
-| small text file in `--mode tasks` (`hydrogen`, 2026-11-27) | accepted, read accurately, confirmed stored as Task (`mode_id=40`), 14 credits |
-| small text file in Deep Research plan turn (`hydrogen`, 2026-11-27, plan only) | accepted, returned a 3-step research plan built from the file's content, 11 credits (research not started) |
+| one 1.63 MB PNG image (earlier text model, `low`, 2026-11-27) | accepted and read accurately, 3 credits |
+| one 1.07 MB 3-page PDF with embedded image + text on pages 1 and 3 (earlier text model, `low`, 2026-11-27) | accepted, read and cited both page 1 and page 3 tokens, 4 credits |
+| small text file in `--mode tasks` (earlier text model, 2026-11-27) | accepted, read accurately, confirmed stored as Task (`mode_id=40`), 14 credits |
+| small text file in Deep Research plan turn (earlier text model, 2026-11-27, plan only) | accepted, returned a 3-step research plan built from the file's content, 11 credits (research not started) |
 
 - Questions over 7 Markdown files, pasted into the prompt or attached: about the same credits (3.4 and 3.6)
   and the same accuracy in 10 questions each (8 and 9 correct by a regex scorer, one run each, not a
@@ -99,9 +90,9 @@ not answer quality.
   encountered an error doing what you asked. Could you try again?" and "I'm having a hard time fulfilling
   your request. Can I help you with something else instead?". They cost 0 credits. The script recognizes
   them and retries.
-- By batch (one afternoon, 11 calls per setting in the screening, interleaved and 45 s apart): hydrogen medium
-  4 canned notices, hydrogen high 5 canned notices and 1 exception (220 s), neon medium 1 exception, neon high 3 exceptions. A later
-  sequential run of 48 calls at hydrogen medium: 4 errors and 1 timeout. 43 earlier calls at hydrogen low: none.
+- By batch (one afternoon, 11 calls per setting in the screening, interleaved and 45 s apart): the earlier text model at medium
+  4 canned notices and at high 5 canned notices and 1 exception (220 s), neon medium 1 exception, neon high 3 exceptions. A later
+  sequential run of 48 calls on the earlier text model at medium: 4 errors and 1 timeout. 43 calls on it at low before that: none.
 - Over 118 review calls: 0 failures in 43 calls without thinking (low), 6 in 30 at medium, 10 in 45 at
   high. Failures clustered in time: 11 of 21 calls in the 15:00 hour, none in the morning. Effort and hour are
   confounded, since every low-effort call was made in the morning or early afternoon. A test that
@@ -125,10 +116,12 @@ and video to `auto`. Both `neon` and `auto` answered images as `Nano Banana 3` a
 `neon` calls, a 3,860-character prompt, came back in 7 s as the canned "só consigo gerar texto" reply (now retried
 as a refusal in image and video modes); the same prompt drew on `auto`. Video on `auto` is not measured.
 
-Silent fallback (chat only): Hydrogen labels were seen at all three levels (`4 Hydrogen`, `4 Hydrogen Medium`,
-`4 Hydrogen High`); for Neon, `4 Neon` and `4 Neon Medium`, not high, so only the model name is checked there. A
+Silent fallback (chat only): a `neon` reply whose label does not name Neon exits 6. `helio` is not checked: the string its replies
+carry in the label field is no model name the app shows, and one `neon` `low` reply carried the same string on 2026-12-20 (and exited 6),
+so it does not tell the models apart. In the app, Hélio names itself "Gemini Helium" when asked. Effort is not checked for any model.
+For Neon, `4 Neon` and `4 Neon Medium` (2026-11-24) and `Neon` in Tasks (2026-12-20) were seen, not high, so only the model name is checked there. A
 real fallback to a lightweight model was never seen. In an 8-call Tasks run on 2026-12-17 one call asked for `neon`
-was answered by `4 Hydrogen` (Tasks labels are shown, not checked).
+was answered under the earlier text model's label (Tasks labels are shown, not checked).
 
 One call per setting on 2026-11-24 on one PRO account, so read as a guide and not a distribution:
 
@@ -137,13 +130,13 @@ One call per setting on 2026-11-24 on one PRO account, so read as a guide and no
 | image (`--model carbon`, default) | JPEG 1024x1024, labelled `Nano Banana 2 Lite` (2 calls) | 3 | 19 to 20 s |
 | image (`--model gemini-auto`) | JPEG 1024x1024, labelled `Nano Banana 2 Lite` | 3 | 18 s |
 | image (`--model carbon`, extended thinking forced) | JPEG 1024x1024, still labelled `Nano Banana 2 Lite` | 6 | 11 s |
-| image (`--model hydrogen`) | JPEG 1024x1024, labelled `Nano Banana 2.1` | 30 | 23 s |
+| image (earlier text model) | JPEG 1024x1024, labelled `Nano Banana 2.1` | 30 | 23 s |
 | image (`--model neon`) | JPEG 1024x1024, labelled `Nano Banana 2.1` | 31 | 25 s |
 | image with `--ref` (`--model carbon`) | the requested change, the rest kept (`Nano Banana 2 Lite`) | not read | 23 s |
 | video (`--model carbon`, default) | MP4 1280x720, H.264 and AAC audio, 10 s, 2.8 MB, plus a thumbnail (no label) | about 880 | 350 s |
-| Deep Research (`--model hydrogen`) | plan and start worked; no report after 26 minutes; exit 5 | 16 visible | 1256 s before giving up |
+| Deep Research (earlier text model) | plan and start worked; no report after 26 minutes; exit 5 | 16 visible | 1256 s before giving up |
 
-- Image routing depends on `--model` on this account: `carbon` and `gemini-auto` routed to `Nano Banana 2 Lite` (~2 to 3 credits), whereas `hydrogen` and `neon` routed to `Nano Banana 2.1` (~30 to 31 credits, ~10x higher cost). Forcing extended thinking on `carbon` did not switch to `Nano Banana 2.1`. In 5 follow-up calls on 2026-11-24, `--aspect` produced matching full-bleed outputs (`16:9` -> `1376x768`, `9:16` -> `768x1376`, `4:5` -> `928x1152` on `carbon`; `16:9` -> `1376x768` on `hydrogen`) and `--prompt-file` with structured JSON + `--aspect 16:9` succeeded on `carbon` (`1376x768`, 2 credits). Whether other accounts route identically, and whether `--aspect` holds in `--mode video` or unusual ratios, is not verified. The script does not fail on image or video labels; it only logs them on stderr.
+- Image routing depends on `--model` on this account: `carbon` and `gemini-auto` routed to `Nano Banana 2 Lite` (~2 to 3 credits), whereas the earlier text model and `neon` routed to `Nano Banana 2.1` (~30 to 31 credits, ~10x higher cost). Forcing extended thinking on `carbon` did not switch to `Nano Banana 2.1`. In 5 follow-up calls on 2026-11-24, `--aspect` produced matching full-bleed outputs (`16:9` -> `1376x768`, `9:16` -> `768x1376`, `4:5` -> `928x1152` on `carbon`; `16:9` -> `1376x768` on the earlier text model) and `--prompt-file` with structured JSON + `--aspect 16:9` succeeded on `carbon` (`1376x768`, 2 credits). Whether other accounts route identically, and whether `--aspect` holds in `--mode video` or unusual ratios, is not verified. The script does not fail on image or video labels; it only logs them on stderr.
 - The video chat and the research chat stay in the web history (the video flow needs it). Delete them by hand
   when you are done.
 - Deep Research is unconfirmed: the conversation shows the plan and a "working on it" reply, and the report was
@@ -164,9 +157,9 @@ conversation when its id arrived: the script reads it every 15 s until it holds 
 
 | Task | Credits | Time |
 | --- | --- | --- |
-| one web search with a one-line answer (`hydrogen`) | 22 | 21 s |
+| one web search with a one-line answer (earlier text model) | 22 | 21 s |
 | one code review of a 70,000-character prompt, no tools asked for (`neon`) | 49 | 267 s |
-| one small text-file read, no apps/web (`hydrogen`, 2026-11-27) | 14 | not timed |
+| one small text-file read, no apps/web (earlier text model, 2026-11-27) | 14 | not timed |
 
 Subagents (2026-12-17). A Task that starts subagents first returns a short notice (138 to 321 characters seen) and
 posts the real answer minutes later as a new model turn, sometimes after a second notice. Before that day the
@@ -193,8 +186,8 @@ a browser, and Google's own page says it is vulnerable to prompt injection and n
 ## 8. What is not known
 
 - Whether quality differs between effort levels: the screening had 1 to 5 usable hard cases per setting.
-  Neon answers better than Hydrogen in the user's experience; the screening did not measure it.
-- The model label in the response for `neon high` (low `4 Neon` and medium `4 Neon Medium` were observed, but `neon high` was not), and what any label shows during a real fallback to a lightweight model. The Hydrogen labels at the three effort levels were seen once each.
+  How Hélio's answers compare with Neon's was not measured.
+- The model label in the response for `neon high` (low `4 Neon` and medium `4 Neon Medium` were observed, but `neon high` was not), and what any label shows during a real fallback to a lightweight model. Whether effort changes anything on Hélio is not known.
 - The cause of the failure bursts: time of day, thinking level, or something else.
 - How long attachments and Deep Research chats stay on the server.
 - Whether Deep Research can finish on this account at all, and what it costs.

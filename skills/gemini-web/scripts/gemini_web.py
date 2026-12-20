@@ -34,7 +34,9 @@ from pathlib import Path
 LOG = Path(os.environ.get("GEMINI_WEB_LOG") or Path.home() / ".local/share/gemini-web/calls.jsonl")
 DEFAULT_LOG_DIR = Path.home() / ".local/share/gemini-web"
 # Convenience aliases resolved at runtime via client.resolve_model(); any other name/alias/id from --list-models also works.
-MODELS = {"hydrogen": "gemini-4-hydrogen", "neon": "gemini-neon", "carbon": "gemini-carbon"}
+MODELS = {"helio": "gemini-hélio", "neon": "gemini-neon", "carbon": "gemini-carbon"}
+# Tried before the name: 'gemini-hélio' is what an account in Portuguese lists and may read differently in another language.
+MODEL_IDS = {"gemini-hélio": "56fdd199312815e2"}
 LEVEL = {"low": 1, "medium": 4, "high": 2}  # request field 81; the library only knows 1 and 2, medium (4) is patched below
 TASK_POLL_S = 15  # seconds between reads of the saved conversation while a task reply is missing
 # A Task that starts subagents first returns a short notice ("I've launched four review agents ... once they report back");
@@ -61,21 +63,16 @@ COOKIE_DOMAIN_RE = re.compile(r"\A[a-z0-9.-]+\Z")
 QUOTA_WARN_BANDS = (90, 75, 50)
 MIN_5H_LEFT_PCT = int(os.environ.get("GEMINI_WEB_MIN_5H_LEFT_PCT", "10"))
 RETRY_WAITS = [30, 90]  # seconds before retry 1 and retry 2
-# Measured credit ranges from one account on 2026-11-24. Unlisted modes/models (including research) are unmeasured.
+# Measured credit ranges from one account on 2026-11-24. Unlisted modes/models (helio and research included) are unmeasured.
 ESTIMATED_CREDITS = {
-    ("chat", "hydrogen", "low"): (3, 6),
-    ("chat", "hydrogen", "medium"): (5, 9),
-    ("chat", "hydrogen", "high"): (9, 22),
     # one call each for neon low, images per model, and video (2026-11-24): treat as a rough guide, the real range is unknown
     ("chat", "neon", "low"): (6, 6),
     ("chat", "neon", "medium"): (43, 43),
     ("chat", "neon", "high"): (79, 79),
     ("image", "carbon", "high"): (3, 3),
     ("image", "auto", "high"): (3, 3),
-    ("image", "hydrogen", "high"): (30, 30),
     ("image", "neon", "high"): (25, 90),  # 4 calls 2026-11-24 to 2026-12-09 (Nano Banana 2.1): 25, 31, 37, 88
     ("video", "carbon", "high"): (880, 880),
-    ("tasks", "hydrogen", "high"): (22, 22),  # one web-search task, 2026-11-26; longer tasks surely cost more
     ("tasks", "neon", "high"): (49, 49),  # one code-review task, 2026-11-26
 }
 # Mode-level fallback for image/video so the 5h credit guard still protects against high spend when another --model is passed.
@@ -97,11 +94,11 @@ MEDIA_REFUSAL = re.compile(
 CAPABILITY_UNAVAILABLE = re.compile(
     r"(video generation|image generation|veo|imagen).{0,120}(not available|unavailable|upgrade|eligible|plan|region|country|indisponível|plano)",
     re.I | re.S)
-# seen as a normal-looking reply in the screening (Hydrogen, 2026-11-24): the app's own error notice, not an answer
+# seen as a normal-looking reply in the screening (2026-11-24): the app's own error notice, not an answer
 TRANSIENT = re.compile(r"^\W*(sorry, something went wrong|i seem to be encountering an error|i encountered an error doing what you asked|"
                        r"i'm having a hard time fulfilling your request|algo deu errado|ocorreu um erro)", re.I)
 QUOTA = re.compile(r"(usage limit|limite de uso|reached (your|the) (daily |hourly )?limit|atingiu o limite|you.ve hit).{0,200}(reset|redefin|renov|horas|hours)", re.I | re.S)
-# every candidate frame of the raw StreamGenerate body carries the id and the label of the model that answered, e.g. "4 Hydrogen High"
+# every candidate frame of the raw StreamGenerate body carries the id and a model label, e.g. "4 Neon"
 LABEL = re.compile(rb'\\"[0-9a-f]{16}\\",null,null,\\"([^\\"]{1,40})\\",true')
 # the frames also open with [cid, rid]; asking for the rid, and a single escape, skips ids quoted inside a reply's text
 STREAM_CID = re.compile(rb'\[\\"(c_[0-9a-f]+)\\",\\"r_')
@@ -121,31 +118,28 @@ def labels_in(body: bytes) -> list:
 
 def model_label_token(model: str) -> str:
     """Normalizes a model argument (e.g. 'gemini-carbon' or 'carbon') to the name token expected inside a response label."""
-    t = MODEL_PREFIX.sub("", model.strip().lower()).replace("_", "-")
-    for name in LABEL_VERIFIED:  # 'gemini-4-hydrogen' and 'hydrogen' are the same model
+    t = MODEL_PREFIX.sub("", model.strip().lower()).replace("_", "-").replace("é", "e")
+    for name in LABEL_VERIFIED:
         if name in t:
             return name
     return t
 
 
-LABEL_VERIFIED = ("hydrogen", "neon")  # the only models whose response label was ever seen; any other model is not checked
-# Verified labels (2026-11-24): hydrogen low "4 Hydrogen", medium "4 Hydrogen Medium", high "4 Hydrogen High";
-# neon low "4 Neon", medium "4 Neon Medium" (neon high has not been verified yet, so neon is checked by model name only).
-EFFORT_LABEL = {"low": re.compile(r"^\s*4 Hydrogen\s*$", re.I), "medium": re.compile(r"\bmedium\b", re.I), "high": re.compile(r"\bhigh\b", re.I)}
+LABEL_VERIFIED = ("neon",)  # the models whose response label is checked, by name only
+# Labels seen for neon: "4 Neon" and "4 Neon Medium" (2026-11-24), "Neon" (2026-12-20). helio is not checked: the string its
+# replies carry is no model name the app shows, and a neon low reply carried the same one (2026-12-20), so it identifies nothing.
 
 
-def label_verdict(label, model: str, effort: str = "high", check_effort: bool = True):
-    """(ok, note). A label naming another model, or for hydrogen chat another effort, than the requested one is a silent fallback;
+def label_verdict(label, model: str):
+    """(ok, note). A label naming another model than the requested one is a silent fallback;
     a missing label is undetectable."""
     if not label:
         return True, "no model label in the response: a silent fallback cannot be detected for this call"
     tok = model_label_token(model)
     if tok not in LABEL_VERIFIED:
-        return True, f"label '{label}' not checked: no verified label exists for model '{model}'"
+        return True, f"model label not checked: no verified label exists for model '{model}'"
     if tok not in label.lower():
         return False, f"answered by '{label}' but '{model}' was requested"
-    if check_effort and tok == "hydrogen" and not EFFORT_LABEL[effort].search(label):
-        return False, f"answered by '{label}' but effort '{effort}' was requested"
     return True, ""
 
 def _is_zip_document(file_obj) -> bool:
@@ -604,9 +598,9 @@ def format_estimate(mode: str, model: str, effort: str) -> str:
 
 
 def default_model_for_mode(mode: str) -> str:
-    """Returns the default model alias for a mode: neon for image and tasks, auto for video, hydrogen for chat/research.
+    """Returns the default model alias for a mode: neon for image and tasks, auto for video, helio for chat/research.
     Carbon left the PRO account's model list by 2026-12-17 (it shows locked in the app), so it is no default."""
-    return {"image": "neon", "video": "auto", "tasks": "neon"}.get(mode, "hydrogen")
+    return {"image": "neon", "video": "auto", "tasks": "neon"}.get(mode, "helio")
 
 
 def validate_aspect(value: str) -> str:
@@ -1509,9 +1503,14 @@ def resolve_account_model(c, model_arg: str):
     target = MODELS.get(model_arg, model_arg)
     models = c.list_models() or []
     listing = ", ".join(f"{m.model_name} ({m.display_name})" for m in models) or "none"
-    try:
-        resolved = c.resolve_model(target)
-    except ValueError:
+    resolved = None
+    for candidate in filter(None, (MODEL_IDS.get(target), target)):
+        try:
+            resolved = c.resolve_model(candidate)
+            break
+        except ValueError:
+            pass
+    if resolved is None:
         if model_arg in MODELS:
             return None, 6, f"model '{model_arg}' ({target}) is not listed on this account; available models: {listing}"
         return None, 2, f"unknown model '{model_arg}'; available models: {listing}"
@@ -1954,7 +1953,7 @@ async def one_call(c, gex, args, prompt, files, resolved_model, out_dir: Path | 
     if status == "ok" and args.mode == "chat" and len(text) < 250 and None not in (u0["h5"][0], u1["h5"][0]) and u0["h5"][0] == u1["h5"][0]:
         note = "short reply that cost no credits: may be an error notice the patterns do not know"
     if status == "ok" and args.mode == "chat":  # image and video answer under labels nobody has seen: never fail a saved file on one
-        ok, why = label_verdict(label, args.model, args.effort)
+        ok, why = label_verdict(label, args.model)
         if not ok:
             status, note = "fallback", why
         elif why:
@@ -2076,7 +2075,8 @@ async def run(args, prompt, files, out_dir: Path | None = None, out_file: Path |
             if note:
                 print(f"gemini_web: {note}", file=sys.stderr)
             if label:
-                print(f"gemini_web: answered by '{label}', {dur}s, 5h credits {u0['h5'][0]}->{u1['h5'][0]}", file=sys.stderr)
+                who = f"answered by '{label}'" if model_label_token(args.model) in LABEL_VERIFIED else "answered"  # an unchecked label names no one
+                print(f"gemini_web: {who}, {dur}s, 5h credits {u0['h5'][0]}->{u1['h5'][0]}", file=sys.stderr)
             for w in quota_warnings(u_post, min_band_by_window=pre_bands):
                 print(f"gemini_web: {w}", file=sys.stderr)
             def hand_over():
@@ -2128,14 +2128,29 @@ def selftest():
     def check(cond, what):
         nonlocal ok
         assert cond, f"selftest failed: {what}"; ok += 1
-    body = b'x,null,null,\\"56fdd199312815e2\\",null,null,\\"4 Hydrogen High\\",true,[[1004'
-    check(labels_in(body) == ["4 Hydrogen High"], "label regex finds the model label")
+    body = b'x,null,null,\\"56fdd199312815e2\\",null,null,\\"4 Neon\\",true,[[1004'
+    check(labels_in(body) == ["4 Neon"], "label regex finds the model label")
     check(labels_in(b"nothing here") == [], "label regex on a body without label")
-    check(label_verdict("4 Hydrogen High", "hydrogen", "high")[0], "matching label is fine")
-    check(not label_verdict("3 Flash-Lite", "hydrogen")[0], "other model label is a fallback")
-    check(label_verdict("4 Hydrogen", "hydrogen", "low")[0] and label_verdict("4 Hydrogen Medium", "hydrogen", "medium")[0], "verified hydrogen labels match their effort")
-    check(not label_verdict("4 Hydrogen", "hydrogen", "high")[0] and not label_verdict("4 Hydrogen High", "hydrogen", "low")[0], "effort mismatch is a fallback")
-    check(label_verdict("4 Neon", "neon", "medium")[0], "neon is checked by name only")
+    check(label_verdict("4 Neon", "neon")[0], "matching label is fine")
+    check(not label_verdict("3 Flash-Lite", "neon")[0], "other model label is a fallback")
+    check(label_verdict("anything", "helio") == (True, "model label not checked: no verified label exists for model 'helio'"),
+          "helio is not label-checked and the note does not repeat the label")
+
+    class _Models:  # resolves only what it is given, like an account that lists one model
+        def __init__(self, *known): self.known, self.asked = known, []
+        def list_models(self): return []
+        def resolve_model(self, name):
+            self.asked.append(name)
+            if name not in self.known: raise ValueError(name)
+            return argparse.Namespace(model_name=name, is_available=True)
+    for arg in ("helio", "gemini-hélio"):
+        by_id = _Models(MODEL_IDS["gemini-hélio"])
+        check(resolve_account_model(by_id, arg)[1] == 0 and by_id.asked == [MODEL_IDS["gemini-hélio"]], f"{arg} resolves by the model id first")
+    by_name = _Models("gemini-hélio")
+    check(resolve_account_model(by_name, "helio")[1] == 0 and by_name.asked[-1] == "gemini-hélio", "helio falls back to the listed name when the id is unknown")
+    check(resolve_account_model(_Models(), "helio")[1] == 6 and resolve_account_model(_Models(), "nope")[1] == 2 and resolve_account_model(_Models("gemini-neon"), "neon")[1] == 0,
+          "an alias the account does not list exits 6, an unknown name exits 2, neon resolves by name")
+    check(label_verdict("4 Neon Medium", "neon")[0], "neon is checked by name only")
     check(label_verdict(None, "neon")[0] and label_verdict(None, "neon")[1], "missing label passes with a note")
     check(REFUSAL.search("Sou apenas uma IA e não consigo ajudar com isso."), "refusal regex")
     check(not REFUSAL.search("1. rows.py:4 changes the signature"), "refusal regex ignores a review")
@@ -2362,23 +2377,23 @@ def selftest():
         try: check_output_dir(str(t / "viapai" / ".." / "out_dir")); check(False, "symlink + .. bypass for output dir refused")
         except ValueError: ok += 1
 
-        check(model_label_token("gemini-carbon") == "carbon" and model_label_token("gemini-4-hydrogen") == "hydrogen", "model token normalization")
-        check(label_verdict("Carbon", "gemini-carbon", check_effort=False)[0], "carbon label check without effort")
-        check(label_verdict("Imagen 4", "carbon", check_effort=False)[0] and label_verdict("Veo 3", "hydrogen", check_effort=False)[0] is False,
-              "carbon is never checked; hydrogen with a foreign label is still a fallback")
-        check(label_verdict("4 Hydrogen High", "gemini-4-hydrogen", "high")[0] and model_label_token("gemini-4-hydrogen") == "hydrogen", "full model name is the same model")
-        check("9-22" in format_estimate("chat", "hydrogen", "high") and "credits=6" in format_estimate("chat", "neon", "low")
+        check(model_label_token("gemini-carbon") == "carbon" and model_label_token("gemini-hélio") == "helio", "model token normalization")
+        check(label_verdict("Carbon", "gemini-carbon")[0], "carbon label is not checked")
+        check(label_verdict("Imagen 4", "carbon")[0] and label_verdict("Veo 3", "neon")[0] is False,
+              "carbon is never checked; neon with a foreign label is still a fallback")
+        check(label_verdict("4 Neon", "gemini-neon")[0] and model_label_token("gemini-neon") == "neon", "full model name is the same model")
+        check("unmeasured" in format_estimate("chat", "helio", "high") and "credits=6" in format_estimate("chat", "neon", "low")
               and "credits=880" in format_estimate("video", "carbon", "high")
-              and "credits=880" in format_estimate("video", "hydrogen", "high")
-              and "credits=30" in format_estimate("image", "hydrogen", "high")
+              and "credits=880" in format_estimate("video", "helio", "high")
+              and "mode baseline" in format_estimate("image", "helio", "high")
               and "credits=25-90" in format_estimate("image", "neon", "high")
               and "credits=3" in format_estimate("image", "gemini-auto", "high")
               and "mode baseline" in format_estimate("image", "custom-model", "high"),
               "estimate output covers neon low, measured per-model images, and mode-level video/image fallback")
-        check(lookup_estimate("video", "hydrogen", "high") == ((880, 880), True), "video quota guard fallback applies to unmeasured model")
-        check(default_model_for_mode("chat") == "hydrogen" and default_model_for_mode("research") == "hydrogen"
+        check(lookup_estimate("video", "helio", "high") == ((880, 880), True), "video quota guard fallback applies to unmeasured model")
+        check(default_model_for_mode("chat") == "helio" and default_model_for_mode("research") == "helio"
               and default_model_for_mode("tasks") == "neon" and default_model_for_mode("image") == "neon" and default_model_for_mode("video") == "auto",
-              "default model resolves to neon for image and tasks, auto for video, hydrogen for chat/research")
+              "default model resolves to neon for image and tasks, auto for video, helio for chat/research")
         check(MEDIA_REFUSAL.search("I cannot generate this image due to policy."), "media refusal regex")
         check(_classify_no_media("Não fui programado para fazer isso. Só consigo gerar texto.", "image")[0] == "refused"
               and retryable("refused", mode="image") and classify_reply("Não fui programado para isso.") == "ok",
@@ -2450,7 +2465,7 @@ def selftest():
         check(not retryable("no_media") and not retryable("unsupported") and not retryable("download_error") and EXIT["unsupported"] == 6, "media retry/exit rules")
         check(detect_video_ext(b"\x00\x00\x00\x1cftypisom0000") == ".mp4" and detect_video_ext(b"\x00\x00\x00\x1cftypqt  0000") == ".mov"
               and detect_video_ext(b"\x00\x00\x00\x1cftypavif0000") is None and detect_video_ext(b"\x00\x00\x00\x1cftypM4A 0000") is None, "video brands: avif and audio are not videos")
-        check("effort=high" in format_estimate("image", "gemini-carbon", "high") and "9-22" in format_estimate("chat", "gemini-4-hydrogen", "high")
+        check("effort=high" in format_estimate("image", "gemini-carbon", "high") and "model=helio" in format_estimate("chat", "gemini-hélio", "high")
               and "measured at high" in format_estimate("image", "neon", "low") and "effort=n/a" in format_estimate("video", "auto", "high"),
               "estimate: full model names find the row, effort shown for chat and image only")
 
@@ -2789,7 +2804,7 @@ def selftest():
             try:
                 globals().update(fakes)
                 with contextlib.redirect_stderr(err):
-                    code = asyncio.run(run(ns(mode="tasks", model="hydrogen", effort="n/a", keep=False, browser="auto"), "p", [], out_file=out))
+                    code = asyncio.run(run(ns(mode="tasks", model="helio", effort="n/a", keep=False, browser="auto"), "p", [], out_file=out))
             finally:
                 globals().update(originals)
                 PATCH.update(saved_patch)
@@ -3253,7 +3268,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--mode", choices=["chat", "tasks", "research", "image", "video"], default="chat")
     p.add_argument("--model", default=None,
-                   help="model alias (hydrogen, neon, carbon, auto) or any model name/id shown by --list-models (default: neon for image and tasks, auto for video, hydrogen for chat/research)")
+                   help="model alias (helio, neon, carbon, auto) or any model name/id shown by --list-models (default: neon for image and tasks, auto for video, helio for chat/research)")
     p.add_argument("--effort", choices=list(LEVEL), default=None,
                    help="thinking level for chat (default: high) and image (low or high, default: high); low is Baixo, high is Alto")
     p.add_argument("--keep", action="store_true",
@@ -3302,7 +3317,7 @@ def main():
                 print(f"gemini_web: {e}", file=sys.stderr); sys.exit(2)
     if args.list_models:
         if os.environ.get("GEMINI_WEB_DRY_RUN") == "1":
-            print("gemini-4-hydrogen\t4 Hydrogen\tdry-run\tavailable")
+            print("gemini-hélio\tHélio\tdry-run\tavailable")
             print("gemini-neon\t4 Neon\tdry-run\tavailable")
             print("gemini-carbon\t4 Carbon\tdry-run\tavailable")
             sys.exit(0)

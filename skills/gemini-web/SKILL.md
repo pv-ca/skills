@@ -6,7 +6,7 @@ description: >-
   reference-based image edits, and short video generation requests to the user's own logged-in Gemini web
   session through scripts/gemini_web.py, on a quota separate from Claude and from CLI model channels. Use
   whenever the user asks to consult Gemini on the web, run Deep Research or a Gemini Task, generate or edit images or short
-  videos with Gemini web, ask "Hydrogen", "Neon" or "Carbon" (the Gemini web models, not Neon Postgres or
+  videos with Gemini web, ask "Hélio", "Neon" or "Carbon" (the Gemini web models, not Neon Postgres or
   the google-genai SDK), get a second opinion from another model family, have a long public document or PDF
   read or summarized outside Claude, or spare the Claude quota on non-sensitive material. Do not use it for
   local repository edits, local media processing (ffmpeg, ImageMagick, Pillow), shell work, questions the
@@ -40,7 +40,9 @@ exit 2 or first use, read `references/auth.md`.
 ## Security rules
 
 - **Send clean material only.** Never put `.env` files, secrets, keys, certificates, password stores, database
-  dumps, client records, personal documents or financial data in a prompt or in `--files`. The script refuses
+  dumps or personal documents in a prompt or in `--files`. Business data (client names and needs, sales notes,
+  revenue, prices) may go when the user allows it; leave out contact details (phones, e-mails, ID numbers) the
+  task does not need. The script refuses
   symlinks, folders, empty files and oversized attachments, and stages files in a private temp folder.
 - **Never print, copy or log cookie values.** The call log holds sizes, credits and ids only.
 - **Temporary chats by default.** Pass `--keep` only when the user asks for the thread to stay.
@@ -73,14 +75,14 @@ python3 scripts/gemini_web.py [--mode chat|tasks|research|image|video] [--model 
 
 | Mode | Default model | Notes |
 | --- | --- | --- |
-| `chat` | `hydrogen` | temporary; `--files` allowed; no `--ref`, `--output-dir`, `--aspect` |
-| `research` | `hydrogen` | Deep Research; `--files` on the plan turn; kept in history; completion unconfirmed, do not count on a report; no `--ref`, `--output-dir`, `--aspect`, `--effort` |
+| `chat` | `helio` | temporary; `--files` allowed; no `--ref`, `--output-dir`, `--aspect` |
+| `research` | `helio` | Deep Research; `--files` on the plan turn; kept in history; completion unconfirmed, do not count on a report; no `--ref`, `--output-dir`, `--aspect`, `--effort` |
 | `tasks` | `neon` | needs `--allow-actions`; kept in history; trusted `--files` only; no `--ref`, `--output-dir`, `--aspect`, `--effort` |
 | `image` | `neon`, `--effort high` | `--ref`, `--aspect`, `--prompt-file`; `--effort low` allowed, `medium` not; no `--files`, `--output` |
 | `video` | `auto` | at most one `--ref`; always kept in history; no `--files`, `--output`, `--effort` |
 
-- In chat, use `hydrogen`; use `neon` only when the user asks or Hydrogen is not enough (about 8 times the
-  credits, slower). Neon costs tens of credits per call at medium or high effort. Effort `medium` is a patched
+- In chat, use `helio`; use `neon` only when the user asks or Hélio is not enough (Neon is slower and
+  costs many times more). Neon costs tens of credits per call at medium or high effort. Effort `medium` is a patched
   request value: a layout change exits 6 instead of running at another level. `--model carbon` exits 6
   (gone from the PRO account since 2026-12-17). `--list-models` shows what the account exposes.
 - **Tasks with subagents:** the first reply is only a notice; the script waits (free reads) for the real
@@ -126,7 +128,7 @@ The script retries canned errors, canned refusals, empty replies and generic err
 | 3 | canned refusal after two retries | another channel |
 | 4 | usage limit or 5-hour window nearly spent | stop until the reset printed on stderr |
 | 5 | timeout (in `tasks`: subagents still working) | raise `--timeout` or shorten; in `tasks`, check the app or read the conversation |
-| 6 | another model or effort answered (chat), patch not applied, task not confirmed, unsupported model or mode | do not trust it as the requested model or mode |
+| 6 | another model answered (chat), patch not applied, task not confirmed, unsupported model or mode | do not trust it as the requested model or mode |
 | 7 | tasks without `--allow-actions` | pass it only if the user asked for a Task |
 | 8 | canned error notice after two retries | server burst; later or another channel |
 
