@@ -72,8 +72,9 @@ python3 scripts/gemini_web.py [--mode chat|tasks|research|image|video] [--model 
   prompt already lives in a file or for structured JSON media specs.
 - Output: text modes print the reply (or write `--output`); `image`/`video` print saved paths. Diagnostics and
   quota warnings go to stderr. Call log: `~/.local/share/gemini-web/calls.jsonl` (`$GEMINI_WEB_LOG`).
-- Quota guard: before a call the script warns at 50/75/90% usage and exits 4 when the 5-hour window is at 90%
-  or its credits are below the estimate. Free checks: `--quota`, `--estimate`, `--list-models`.
+- Quota guard: before a call the script warns at 50/75/90% usage and exits 4 only when the 5-hour window is
+  spent or its credits are below the estimate (`GEMINI_WEB_MIN_5H_LEFT_PCT=10` keeps the last 10% unspent).
+  Free checks: `--quota`, `--estimate`, `--list-models`.
 
 ### Modes and models
 
@@ -136,7 +137,7 @@ The script retries canned errors, canned refusals, empty replies and generic err
 | 1 | empty reply, no media, download error, missing quota data, API error | read stderr (swapped-mode hint), retry later or switch channel |
 | 2 | bad arguments or files, missing dependency, no session | fix it; `references/auth.md` |
 | 3 | canned refusal after two retries | another channel |
-| 4 | usage limit or 5-hour window nearly spent | stop until the reset printed on stderr |
+| 4 | usage limit, 5-hour window spent, or its credits below the estimate | stop until the reset printed on stderr |
 | 5 | timeout (in `tasks`: subagents still working) | raise `--timeout` or shorten; in `tasks`, check the app or read the conversation |
 | 6 | another model or level answered and the search found no way (chat), another model answered (tasks), patch not applied, task not confirmed, unsupported model or mode | do not trust it as the requested model or mode; use another channel |
 | 7 | tasks without `--allow-actions`, or a chat cut for using a tool | pass the flag only if the user asked for a Task; for a cut chat, tell the user which tool and look for planted text in what was sent |

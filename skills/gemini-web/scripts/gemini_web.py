@@ -16,7 +16,7 @@ Exit codes:
   1 empty reply, no generated media after retries, download error, missing quota data, or API error
   2 bad arguments, bad file/prompt-file/cookies-file/reference image, unknown model, missing dependency, or auth failure
   3 canned refusal or media policy refusal that survived two retries
-  4 usage limit (hard limit, quota text, 5h window nearly spent, or 5h credits below estimate)
+  4 usage limit (hard limit, quota text, 5h window spent, or 5h credits below estimate)
   5 timeout (including video polling)
   6 a chat reply not confirmed as the requested model and level, effort or mode patch not applied, task reply not confirmed
     as a Task or answered by another model, unsupported mode, or model unavailable on this account
@@ -73,7 +73,7 @@ HEIF_BRANDS = (b"heic", b"heix", b"heif", b"hevc", b"mif1", b"msf1")
 ASPECT_RE = re.compile(r"\A(\d{1,2}):(\d{1,2})\Z")
 COOKIE_DOMAIN_RE = re.compile(r"\A[a-z0-9.-]+\Z")
 QUOTA_WARN_BANDS = (90, 75, 50)
-MIN_5H_LEFT_PCT = int(os.environ.get("GEMINI_WEB_MIN_5H_LEFT_PCT", "10"))
+MIN_5H_LEFT_PCT = int(os.environ.get("GEMINI_WEB_MIN_5H_LEFT_PCT", "0"))  # share of the 5h window kept unspent; 0 skips a call only when nothing is left
 RETRY_WAITS = [30, 90]  # seconds before retry 1 and retry 2
 # Measured credit ranges from one account on 2026-11-24. Unlisted modes/models (helio and research included) are unmeasured.
 ESTIMATED_CREDITS = {
