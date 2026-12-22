@@ -40,7 +40,7 @@ Credits per successful call (a failed call cost 0 in every case seen). One run p
 
 | Setting | Credits per call | Latency (median) | Evidence |
 | --- | --- | --- | --- |
-| helio low, medium, high | 1 to 3 for a one-word reply; 3 and 4 for a three-bullet answer at medium (2026-12-20); longer prompts not measured | 5 to 8 s, one call 59 s | 7 calls, same cost at every level |
+| helio medium, high | not told apart: at most 10 for a one-line answer (2026-12-22) | 13 s | 4 calls in parallel with others; the figures of 2026-12-20 were the lightweight model's and are gone |
 | neon low | 6 | 10 s | 1 call |
 | neon medium | 43 | 68 s | 11 calls |
 | neon high | 79 | 120 s | 11 calls |
@@ -51,8 +51,7 @@ The app offers three levels. The request carries the level in field 81 of the re
 2 high) and in the model header. The `gemini-webapi` library sends only 1 and 2; `medium` is set by the
 script by rewriting both places in the outgoing request (it checks the shape and exits 6 if it cannot).
 
-What each level does on Hélio is not measured: on 2026-12-20 one-word replies cost the same
-at the three levels. On Neon, the costs in section 2 rise with the level.
+What each level does on Hélio is not measured. On Neon, the costs in section 2 rise with the level.
 
 ## 4. Files
 
@@ -116,12 +115,36 @@ and video to `auto`. Both `neon` and `auto` answered images as `Nano Banana 3` a
 `neon` calls, a 3,860-character prompt, came back in 7 s as the canned "só consigo gerar texto" reply (now retried
 as a refusal in image and video modes); the same prompt drew on `auto`. Video on `auto` is not measured.
 
-Silent fallback (chat only): a `neon` reply whose label does not name Neon exits 6. `helio` is not checked: the string its replies
-carry in the label field is no model name the app shows, and one `neon` `low` reply carried the same string on 2026-12-20 (and exited 6),
-so it does not tell the models apart. In the app, Hélio names itself "Gemini Helium" when asked. Effort is not checked for any model.
-For Neon, `4 Neon` and `4 Neon Medium` (2026-11-24) and `Neon` in Tasks (2026-12-20) were seen, not high, so only the model name is checked there. A
-real fallback to a lightweight model was never seen. In an 8-call Tasks run on 2026-12-17 one call asked for `neon`
-was answered under the earlier text model's label (Tasks labels are shown, not checked).
+Silent fallback (chat only). From 2026-12-20 to 2026-12-22 every chat, `neon` or `helio`, was answered by `3.5 Flash Lite`: 11 `helio`
+replies had been delivered as good before anyone noticed. The label was right and this file was wrong to call it meaningless. The cause:
+the web app moved to another endpoint, and the old one, which the library uses, now needs field 50 set to 40 (the Tasks value) to reach the
+real models. Measured on 2026-12-22, one call each unless noted, one-line questions:
+
+| Request | Answered by |
+| --- | --- |
+| `neon` high, temporary, field 50 empty | `3.5 Flash Lite` |
+| `neon` low, medium or high with `--keep`, field 50 empty | nothing in 60 to 280 s, 0 credits |
+| `helio` low, temporary, field 50 empty | `3.5 Flash Lite` |
+| `helio` high with `--keep`, field 50 empty | `Helium High` |
+| `neon` high, field 50 = 40, temporary or kept (14 calls) | `Neon High`, 14 to 25 s |
+| `neon` medium, field 50 = 40 | `Neon Medium`, 16 s |
+| `neon` low, field 50 = 40 (13 calls) | `Neon` 11 times, `Hélio` twice |
+| `helio` medium and high, field 50 = 40 | `Helium Medium`, `Helium High`, 13 s |
+
+The mute chats got a conversation id (186 bytes) and nothing more; all 19 replies kept that day open with an `rc_` id, so that is what tells
+them apart. On 2026-12-22 a `neon` high call with field 50 = 40 was also answered once by `Hélio`: after a search the script forgives one such miss.
+When a limit passes, `curl_cffi` waits for the server to end the reply; the script drops the connection itself in chats only, so in the
+other modes `--timeout` can end late.
+
+So the script checks name and level, and refuses a reply without a label. Most of these calls ran in parallel, so their credits cannot be told
+apart; three `neon` calls together used 14. In an 8-call Tasks run on 2026-12-17 one call asked for `neon` was answered under the
+earlier text model's label (Tasks labels are shown, not checked). Field 50 is not sent in image, video or research modes, which were not
+measured again.
+
+Tools in a chat (2026-12-22). Field 50 = 40 also gives the chat the account's tools. An order planted in the material (a price "in your Drive
+file", a pasted conversation asking for a search) made `neon` search Drive in 2 of 3 cases. With the script's rules around the prompt it did
+so in none of 7, one of them an attached file, and a direct request was declined. With the rules removed on purpose, the reply was cut at
+`drive/search_files` and nothing was delivered. Seven orders are few: the rules make an action unlikely, not impossible.
 
 One call per setting on 2026-11-24 on one PRO account, so read as a guide and not a distribution:
 
@@ -187,7 +210,10 @@ a browser, and Google's own page says it is vulnerable to prompt injection and n
 
 - Whether quality differs between effort levels: the screening had 1 to 5 usable hard cases per setting.
   How Hélio's answers compare with Neon's was not measured.
-- The model label in the response for `neon high` (low `4 Neon` and medium `4 Neon Medium` were observed, but `neon high` was not), and what any label shows during a real fallback to a lightweight model. Whether effort changes anything on Hélio is not known.
+- Whether a `Neon High` label means the full high level: the label is the server's word. Whether effort changes anything on Hélio is not known.
+- What the search can repair: it only tries the mode values the script knows (40 and empty). If Google drops the old endpoint, nothing it tries will work.
+- Whether cutting the connection stops a tool that already started.
+- Cost and time of `neon` high on long prompts since field 50 is sent: the figures in section 2 are older.
 - The cause of the failure bursts: time of day, thinking level, or something else.
 - How long attachments and Deep Research chats stay on the server.
 - Whether Deep Research can finish on this account at all, and what it costs.

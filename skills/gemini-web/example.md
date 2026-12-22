@@ -1,6 +1,6 @@
 # Example: a short question in a temporary chat
 
-Input, run on 2026-12-20 (the call used 2 credits):
+Input, run on 2026-12-22 (the credits include another call made at the same time):
 
 ```bash
 python3 scripts/gemini_web.py --model helio --effort medium \
@@ -11,12 +11,9 @@ Exit code: 0. Output, unedited (stderr first, then stdout):
 
 ```text
 gemini_web: session from edge
-gemini_web: model label not checked: no verified label exists for model 'helio'
-gemini_web: answered, 6.8s, 5h credits 1920->1918
+gemini_web: answered by 'Helium Medium', 13.8s, 5h credits 2008->1992
 
-* **Use a mutex for exclusive ownership of a single resource:** It locks a shared variable or critical section so only one thread accesses it at a time, and only the thread that locked it can unlock it.
-* **Use a counting semaphore to cap concurrent capacity:** It controls access to a pool of identical resources (like a 10-connection database pool) by allowing up to *N* threads inside simultaneously.
-* **Use a binary semaphore for cross-thread signaling:** When one thread must wait for another thread or interrupt handler to finish an event before proceeding, a semaphore decouples locking from unlocking across different threads.
-
-<FollowUp label="Want me to compare how priority inversion affects mutexes versus semaphores?" query="Compare how priority inversion affects mutexes versus semaphores, and explain how priority inheritance solves it."/>
+- **Mutex (mutual exclusion):** Use when only one thread should access a shared resource or critical section at a time, and the thread that acquires the lock must be the same one to release it.
+- **Counting semaphore:** Use when you need to limit concurrent access to a fixed pool of $N$ identical resources, such as database connections or rate-limited worker slots.
+- **Signaling (binary semaphore):** Use when one thread needs to notify another that an event occurred or work is ready, since a semaphore has no ownership requirement and can be released by a different thread than the one that acquired it.
 ```
