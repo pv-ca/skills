@@ -81,7 +81,7 @@ python3 scripts/gemini_web.py [--mode chat|tasks|research|image|video] [--model 
 | --- | --- | --- |
 | `chat` | `helio` | temporary; `--files` allowed; no `--ref`, `--output-dir`, `--aspect` |
 | `research` | `helio` | Deep Research; `--files` on the plan turn; kept in history; completion unconfirmed, do not count on a report; no `--ref`, `--output-dir`, `--aspect`, `--effort` |
-| `tasks` | `neon` | needs `--allow-actions`; kept in history; trusted `--files` only; no `--ref`, `--output-dir`, `--aspect`, `--effort` |
+| `tasks` | `neon`, `--effort high` | needs `--allow-actions`; `--effort low` allowed, `medium` not; kept in history; trusted `--files` only; no `--ref`, `--output-dir`, `--aspect` |
 | `image` | `neon`, `--effort high` | `--ref`, `--aspect`, `--prompt-file`; `--effort low` allowed, `medium` not; no `--files`, `--output` |
 | `video` | `auto` | at most one `--ref`; always kept in history; no `--files`, `--output`, `--effort` |
 
@@ -99,7 +99,8 @@ python3 scripts/gemini_web.py [--mode chat|tasks|research|image|video] [--model 
   read the conversation later. Give subagent Tasks `--timeout 1200` or more (they took 7 to 9 minutes).
   `--trail CID` (0 credits) prints the step headlines the app shows (main agent steps; each subagent's title,
   steps and summary); full subagent reports are not stored, so ask the Task to append them if needed.
-- After a task reply the script confirms the stored turn is a Task and exits 6 if not. A task cannot answer
+- After a task reply the script confirms that the stored turn is a Task and that the requested model answered, and exits 6 if not,
+  also when the reply names no model (the site sometimes answers a `neon` Task with Hélio, at either level). A task cannot answer
   its own confirmation prompt: that happens in the app. A failing task reply is still written to `--output`.
 
 ### Files
@@ -137,7 +138,7 @@ The script retries canned errors, canned refusals, empty replies and generic err
 | 3 | canned refusal after two retries | another channel |
 | 4 | usage limit or 5-hour window nearly spent | stop until the reset printed on stderr |
 | 5 | timeout (in `tasks`: subagents still working) | raise `--timeout` or shorten; in `tasks`, check the app or read the conversation |
-| 6 | another model or level answered and the search found no way (chat), patch not applied, task not confirmed, unsupported model or mode | do not trust it as the requested model or mode; use another channel |
+| 6 | another model or level answered and the search found no way (chat), another model answered (tasks), patch not applied, task not confirmed, unsupported model or mode | do not trust it as the requested model or mode; use another channel |
 | 7 | tasks without `--allow-actions`, or a chat cut for using a tool | pass the flag only if the user asked for a Task; for a cut chat, tell the user which tool and look for planted text in what was sent |
 | 8 | canned error notice after two retries | server burst; later or another channel |
 

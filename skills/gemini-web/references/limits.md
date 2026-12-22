@@ -138,7 +138,7 @@ other modes `--timeout` can end late.
 
 So the script checks name and level, and refuses a reply without a label. Most of these calls ran in parallel, so their credits cannot be told
 apart; three `neon` calls together used 14. In an 8-call Tasks run on 2026-12-17 one call asked for `neon` was answered under the
-earlier text model's label (Tasks labels are shown, not checked). Field 50 is not sent in image, video or research modes, which were not
+earlier text model's label (a Task whose label names another model exits 6 since 2026-12-22; its level is not checked). Field 50 is not sent in image, video or research modes, which were not
 measured again.
 
 Tools in a chat (2026-12-22). Field 50 = 40 also gives the chat the account's tools. An order planted in the material (a price "in your Drive
@@ -218,7 +218,7 @@ a browser, and Google's own page says it is vulnerable to prompt injection and n
 - How long attachments and Deep Research chats stay on the server.
 - Whether Deep Research can finish on this account at all, and what it costs.
 - Tasks: what the script receives when a task runs longer than the reply, uses connected apps or asks for
-  confirmation; whether effort levels work with it; its cost range (one small text attachment worked on 2026-11-27 and two of 300 KB on 2026-12-03; binary attachments and more than 600 KB of text in Tasks are not verified).
+  confirmation; whether `medium` works with it (`high` works, and a code review cost about 74 credits at `high`, 20 Tasks that also read GitLab, against a median of 34 at `low`, 6 to 78 over 28 Tasks: on 2026-12-22, 3 of 3 one-line Tasks came back labelled `Neon High`, against `Neon` for 2 of 2 at `low`; every Task before that ran at `low`); why the site answers some `neon` Tasks with `Hélio` (5 of about 70 on 2026-12-22, 3 at `low` and 2 at `high`, none of 68 on the four days before; all 5 started while other calls were open, which is a hint and not proof); its cost range (one small text attachment worked on 2026-11-27 and two of 300 KB on 2026-12-03; binary attachments and more than 600 KB of text in Tasks are not verified).
 - Large attachments: the actual server-side size limit for images, PDFs, Office docs, audio and video (the script uses 10 MB per file / 20 MB total as a safety cap), and whether a text-heavy PDF with > 300 KB of extracted text truncates like plain text.
 - Deep Research with files: plan creation from an attached text file worked on 2026-11-27, but starting and completing a full report with attached files has not been verified.
 - The range of image and video costs: one call each was measured.

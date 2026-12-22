@@ -19,7 +19,7 @@ Exit codes:
   4 usage limit (hard limit, quota text, 5h window nearly spent, or 5h credits below estimate)
   5 timeout (including video polling)
   6 a chat reply not confirmed as the requested model and level, effort or mode patch not applied, task reply not confirmed
-    as a Task, unsupported mode, or model unavailable on this account
+    as a Task or answered by another model, unsupported mode, or model unavailable on this account
   7 refused by a guard (tasks without --allow-actions, or a chat reply cut because it started to use a tool)
   8 canned error notice ("something went wrong") that survived two retries
 Failed text calls cost no credits (measured; unverified for image/video), so retryable failures retry twice after 30 s and
@@ -85,7 +85,8 @@ ESTIMATED_CREDITS = {
     ("image", "auto", "high"): (3, 3),
     ("image", "neon", "high"): (25, 90),  # 4 calls 2026-11-24 to 2026-12-09 (Nano Banana 2.1): 25, 31, 37, 88
     ("video", "carbon", "high"): (880, 880),
-    ("tasks", "neon", "high"): (49, 49),  # one code-review task, 2026-11-26
+    ("tasks", "neon", "low"): (6, 78),  # 28 code-review tasks with no other call open, 2026-12-18 to 22: median 34
+    ("tasks", "neon", "high"): (74, 74),  # 20 code reviews that also read GitLab, 2026-12-22: 1,624 credits, two answers by Hélio included
 }
 # Mode-level fallback for image/video so the 5h credit guard still protects against high spend when another --model is passed.
 MODE_ESTIMATED_CREDITS = {
@@ -142,7 +143,8 @@ def labels_in(body: bytes) -> list:
 
 def model_label_token(model: str) -> str:
     """Normalizes a model argument (e.g. 'gemini-carbon' or 'carbon') to the name token expected inside a response label."""
-    t = MODEL_PREFIX.sub("", model.strip().lower()).replace("_", "-").replace("é", "e")
+    t = next((name for name, i in MODEL_IDS.items() if i == model.strip().lower()), model.strip().lower())
+    t = MODEL_PREFIX.sub("", t).replace("_", "-").replace("é", "e")
     for name in LABEL_VERIFIED:
         if name in t:
             return name
@@ -594,7 +596,7 @@ def media_filename(kind: str, index: int, ext: str) -> str:
 def lookup_estimate(mode: str, model: str, effort: str) -> tuple[tuple[int, int] | None, bool]:
     """Returns ((lo, hi) | None, is_mode_fallback) for credit estimation and the 5h quota guard."""
     tok = model_label_token(model)
-    eff_key = effort if mode == "chat" else "high"
+    eff_key = effort if mode in ("chat", "tasks") else "high"
     est = ESTIMATED_CREDITS.get((mode, tok, eff_key))
     if est is not None:
         return est, False
@@ -606,7 +608,7 @@ def lookup_estimate(mode: str, model: str, effort: str) -> tuple[tuple[int, int]
 
 def format_estimate(mode: str, model: str, effort: str) -> str:
     """Formats the known credit estimate without making any network calls."""
-    tok, eff = model_label_token(model), (effort if mode in ("chat", "image") else "n/a")
+    tok, eff = model_label_token(model), (effort if mode in ("chat", "image", "tasks") else "n/a")
     est, fallback = lookup_estimate(mode, model, effort)
     if est is not None and mode == "image" and effort == "low":
         eff = "low (estimate measured at high)"
@@ -618,7 +620,7 @@ def format_estimate(mode: str, model: str, effort: str) -> str:
     if fallback:
         return (f"mode={mode} model={tok} effort={eff}: estimated credits={span} "
                 "(mode baseline measured with carbon on one account, 2026-11-24)")
-    date = "2026-11-26" if mode == "tasks" else "2026-11-24"
+    date = "2026-12-22" if mode == "tasks" else "2026-11-24"
     return f"mode={mode} model={tok} effort={eff}: estimated credits={span} (measured on one account, {date})"
 
 
@@ -760,8 +762,10 @@ def validate_args(args) -> tuple[int, str]:
     if args.mode == "tasks":
         if not args.allow_actions and not getattr(args, "estimate", False):  # --estimate exits before anything is sent
             return 7, "a task can act on your connected apps and browser; pass --allow-actions only when the user asked for a Gemini Task"
-        if args.ref or args.output_dir or args.effort is not None:
-            return 2, "tasks takes no --ref, --output-dir, or --effort; leave them out"
+        if args.ref or args.output_dir:
+            return 2, "tasks takes no --ref or --output-dir; leave them out"
+        if args.effort == "medium":  # the medium level is a patched chat request, not tried in a task
+            return 2, "tasks mode accepts --effort low or high"
     if args.model is not None and not str(args.model).strip():
         return 2, "--model must not be empty"
     cookies_file = getattr(args, "cookies_file", None)
@@ -2011,7 +2015,7 @@ async def one_call(c, gex, args, prompt, files, resolved_model, out_dir: Path | 
             r = await asyncio.wait_for(
                 c.generate_content(prompt, files=files or None, model=resolved_model,
                                    temporary=args.mode != "tasks" and not args.keep,  # tasks need history
-                                   extended_thinking=args.mode != "tasks" and args.effort != "low"),
+                                   extended_thinking=args.effort != "low"),
                 args.timeout,
             )
             text = (r.text or "").strip(); cid = (r.metadata or [None])[0]; thoughts = len(r.thoughts or "")
@@ -2071,6 +2075,14 @@ async def one_call(c, gex, args, prompt, files, resolved_model, out_dir: Path | 
     if args.mode == "tasks" and status in ("ok", "transient", "refused", "empty") and (not cid or await read_mode_id(c, cid) != TASK_MODE_ID):
         looked = "" if status == "ok" else f" (the reply read as {status})"
         status, note = "patch", f"could not confirm that the app stored this turn as a Task{looked}"
+    # every one of 650 logged task answers named its model, so one that does not (read from the saved conversation) is refused too;
+    # the level is often missing from the label and is no failure
+    if args.mode == "tasks" and (status == "ok" or label and status in ("refused", "transient", "empty")):
+        ok, why = label_verdict(label, args.model)
+        if not ok:
+            status, note = "fallback", why
+        elif why and status == "ok":
+            note = why
     u1 = await usage(c)
     if status == "ok" and args.mode == "chat" and len(text) < 250 and None not in (u0["h5"][0], u1["h5"][0]) and u0["h5"][0] == u1["h5"][0]:
         note = "short reply that cost no credits: may be an error notice the patterns do not know"
@@ -2237,7 +2249,7 @@ async def run(args, prompt, files, out_dir: Path | None = None, out_file: Path |
                 return 0
             if args.mode == "tasks" and text:  # paid for and unsafe to re-send: keep the reply, the exit code still reports the failure
                 hand_over()
-            msg_detail = (r["detail"] or text)[:300] or note or "no detail"
+            msg_detail = (r["detail"] or ("" if status == "fallback" and args.mode == "tasks" else text))[:300] or note or "no detail"
             if status == "limit":
                 msg_detail = format_limit_detail(msg_detail, u_post)
             print(f"gemini_web: {status}: {msg_detail}", file=sys.stderr)
@@ -2634,7 +2646,8 @@ def selftest():
         check(validate_args(ns(mode="tasks", allow_actions=True, files=["a.txt"]))[0] == 0, "tasks accepts --files")
         check(validate_args(ns(mode="research", files=["a.pdf"]))[0] == 0, "research accepts --files")
         check(all(validate_args(ns(mode="tasks", allow_actions=True, **kw))[0] == 2 for kw in
-                  ({"ref": ["a"]}, {"output_dir": "d"}, {"effort": "low"})), "tasks refuses unsupported options")
+                  ({"ref": ["a"]}, {"output_dir": "d"}, {"effort": "medium"})), "tasks refuses unsupported options")
+        check(all(validate_args(ns(mode="tasks", allow_actions=True, effort=e))[0] == 0 for e in ("low", "high", None)), "tasks accepts low and high")
         check(all(validate_args(ns(mode="research", **kw))[0] == 2 for kw in
                   ({"ref": ["a"]}, {"output_dir": "d"}, {"effort": "low"})), "research refuses unsupported options")
         check(validate_args(ns(mode="tasks", estimate=True))[0] == 0, "a task estimate needs no --allow-actions")
@@ -2763,7 +2776,8 @@ def selftest():
         finally:
             globals().update(real_main)
             sys.argv = real_argv
-        check(code == 0 and not called and "credits=49" in shown.getvalue(), "a task estimate sends nothing")
+        check(code == 0 and not called and "effort=high" in shown.getvalue(), "a task estimate sends nothing; tasks default to the high level")
+        check("credits=6-78" in format_estimate("tasks", "neon", "low"), "a task estimate follows the level")
         # A ValueError raised inside run() must propagate rather than turning into exit 2 (staging-only ValueError catch)
         async def _run_raises_val(*a, **k): raise ValueError("post-send decode error")
         real_main2, real_argv2 = {k: globals()[k] for k in ("run", "_maybe_reexec_venv")}, sys.argv
@@ -2866,7 +2880,7 @@ def selftest():
                 for mode_id in (None, TASK_MODE_ID):
                     async def fake_read(c, cid, mode_id=mode_id): return mode_id
                     globals()["read_mode_id"] = fake_read
-                    r = asyncio.run(one_call(Replying(reply), None, ns(mode="tasks", effort=None, timeout=0.05), "p", [], "m"))
+                    r = asyncio.run(one_call(Replying(reply), None, ns(mode="tasks", model="auto", effort=None, timeout=0.05), "p", [], "m"))
                     got.append((r["status"], r["text"] == reply))
         finally:
             globals().update(usage=real[0], read_mode_id=real[1], TASK_POLL_S=real_poll)
@@ -2891,11 +2905,13 @@ def selftest():
             noticed = Late(None, notice, argparse.Namespace(text="answer"), streamed=notice.text)
             stuck = Late(*[notice] * 1000, streamed=notice.text)
             refusing = Late(argparse.Namespace(text="I can't help with that."))
-            task = lambda x: asyncio.run(one_call(x, None, ns(mode="tasks", effort=None, timeout=0.2), "p", [], "m"))
+            task = lambda x, model="auto": asyncio.run(one_call(x, None, ns(mode="tasks", model=model, effort=None, timeout=0.2), "p", [], "m"))
             with contextlib.redirect_stderr(io.StringIO()) as err:
                 got = [task(x) for x in (late, never, noticed, refusing, stuck)]
                 globals()["TASK_POLL_S"] = 60  # longer than the budget: the last read still happens at the deadline
                 last = task(Late(None, argparse.Namespace(text="answer")))
+                globals()["TASK_POLL_S"] = 0.01
+                unnamed = task(Late(None, argparse.Namespace(text="answer")), "neon")
         finally:
             globals().update(usage=real[0], read_mode_id=real[1], TASK_POLL_S=real_poll)
             PATCH.update(saved_patch)
@@ -2906,6 +2922,29 @@ def selftest():
         check(got[3]["status"] == "refused", "a saved task reply is classified like a streamed one")
         check(got[4]["status"] == "transient" and stuck.sends == 1 and stuck.reads > 1, "a saved error notice is polled past, then reported")
         check(last["status"] == "ok", "the saved conversation is read until the timeout ends")
+        check((unnamed["status"], unnamed["text"]) == ("fallback", "answer"), "a recovered task reply that names no model is not taken as neon")
+
+        class Labeled(Replying):  # the raw stream names the model that answered
+            def __init__(self, label, text="a real answer"): super().__init__(text); self.label = label
+            async def generate_content(self, *a, **k):
+                self.thinking = k["extended_thinking"]
+                PATCH["raw"].append(b'\\"56fdd199312815e2\\",null,null,\\"' + self.label.encode() + b'\\",true')
+                return await super().generate_content()
+        try:
+            globals().update(usage=fake_usage, read_mode_id=confirmed)
+            asked = [(Labeled(name), e) for name, e in (("Neon High", "high"), ("Neon", "low"), ("Neon", "high"), ("Hélio", "high"))]
+            ask = lambda x, e, model="neon": asyncio.run(one_call(x, None, ns(mode="tasks", model=model, effort=e, timeout=5), "p", [], "m"))
+            got = [ask(x, e) for x, e in asked]
+            refusal = ask(Labeled("Hélio", "I can't help with that."), "high")
+            by_id = [ask(Labeled(name), "high", MODEL_IDS["gemini-hélio"]) for name in ("Hélio", "Neon High")]
+        finally:
+            globals().update(usage=real[0], read_mode_id=real[1])
+            PATCH.update(saved_patch)
+        check([r["status"] for r in got] == ["ok", "ok", "ok", "fallback"] and "answered by 'Hélio'" in got[3]["note"]
+              and got[3]["text"] == "a real answer", "a task answered by another model fails and keeps its text")
+        check(refusal["status"] == "fallback", "a refusal by another model is reported as the other model")
+        check([r["status"] for r in by_id] == ["ok", "fallback"], "a model asked for by its id is checked by its name")
+        check([x.thinking for x, _ in asked] == [True, False, True, True], "a task carries the thinking level")
 
         class Resent:
             async def generate_content(self, *a, **k):
@@ -2945,11 +2984,11 @@ def selftest():
             with contextlib.redirect_stderr(io.StringIO()) as err:
                 for x in cases:
                     PATCH.update(task_sent=False)
-                    got.append(asyncio.run(one_call(x, gex, ns(mode="tasks", effort=None, timeout=0.05), "p", [], "m")))
+                    got.append(asyncio.run(one_call(x, gex, ns(mode="tasks", model="auto", effort=None, timeout=0.05), "p", [], "m")))
         finally:
             globals().update(usage=real[0], read_mode_id=real[1], TASK_POLL_S=real_poll)
             PATCH.update(saved_patch)
-        check(all((r["status"], r["text"], r["cid"], r["note"], x.sends) == ("ok", "answer", "c_0a1b", "", 1)
+        check(all((r["status"], r["text"], r["cid"], "label not checked" in r["note"], x.sends) == ("ok", "answer", "c_0a1b", True, 1)
                   for r, x in zip(got[:3], cases)) and "after the stream failed (TimeoutError)" in err.getvalue(),
               "a task whose stream times out or fails is recovered from the saved conversation")
         check((got[3]["status"], got[3]["cid"]) == ("timeout", "c_0a1b"), "a failed task with nothing saved keeps its status and id")
@@ -3545,7 +3584,7 @@ def main():
     p.add_argument("--model", default=None,
                    help="model alias (helio, neon, carbon, auto) or any model name/id shown by --list-models (default: neon for image and tasks, auto for video, helio for chat/research)")
     p.add_argument("--effort", choices=list(LEVEL), default=None,
-                   help="thinking level for chat (default: high) and image (low or high, default: high); low is Baixo, high is Alto")
+                   help="thinking level for chat, and for tasks and image (low or high there); default: high; low is Baixo, high is Alto")
     p.add_argument("--keep", action="store_true",
                    help="keep the conversation in web history (default: temporary for chat/image; video, research and tasks always persist)")
     p.add_argument("--files", nargs="+", default=[],
@@ -3614,7 +3653,7 @@ def main():
         print(f"gemini_web: {msg}", file=sys.stderr); sys.exit(code)
     if args.model is None:
         args.model = default_model_for_mode(args.mode)
-    args.effort = args.effort or ("n/a" if args.mode == "tasks" else "high")  # a task is sent with no thinking level
+    args.effort = args.effort or "high"  # in tasks too
     if args.aspect is not None:
         args.aspect = validate_aspect(args.aspect)
     if args.estimate:
