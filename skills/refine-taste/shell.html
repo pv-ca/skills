@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your page</title>
+<style>
+  :root { --ink: #1c1c1a; --soft: #63635e; --line: #dcdcd6; --paper: #fbfbf9; --mark: #1f5fd6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #ecece7; color: var(--ink); font: 15px/1.4 system-ui, sans-serif; }
+  #stage { position: relative; overflow: hidden; }
+  iframe { display: block; border: 0; background: #fff; }
+  #page { position: absolute; top: 0; left: 50%; translate: -50%; height: 100%; }
+  #ring { position: absolute; border: 2px solid var(--mark); border-radius: 4px; pointer-events: none; box-shadow: 0 0 0 2px #fff; transition: opacity .25s; }
+  #ring.gone { opacity: 0; }
+  /* something moves while they wait, so that nobody takes it for stuck */
+  #bar.busy #say::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border-radius: 50%; background: var(--mark); animation: beat 1.4s ease-in-out infinite; }
+  @keyframes beat { 50% { opacity: .15; } }
+  @media (prefers-reduced-motion: reduce) { #bar.busy #say::before { animation: none; } }
+  /* the page as it was and the two, one on top of the other in the same place: only what changed moves */
+  #three { position: absolute; inset: 0; background: #ecece7; }
+  #three iframe { position: absolute; top: 0; left: 50%; translate: -50%; height: 100%; visibility: hidden; }
+  #three iframe.on { visibility: visible; }
+  #bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; background: var(--paper); border-top: 1px solid #bdbdb6; box-shadow: 0 -2px 12px #0002; z-index: 1; }
+  #ways { display: flex; flex-wrap: wrap; flex: 1 1 100%; gap: 8px; }
+  .way { display: flex; align-items: center; flex: 1 1 240px; max-width: 520px; gap: 10px; padding: 5px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+  .way:first-child { flex: 0 1 auto; }
+  #ways > button { align-self: center; }
+  .way .see { flex: 1; min-width: 0; padding: 4px 8px; border: 0; background: none; text-align: left; }
+  .way button { white-space: nowrap; }
+  .way .see { white-space: normal; }
+  .way.on { border-color: var(--mark); box-shadow: 0 0 0 1px var(--mark); }
+  .way.on .see { font-weight: 600; }
+  #say { outline: 0; flex: 1 1 200px; margin: 0; font-weight: 600; }
+  #say small { display: block; font: inherit; font-weight: 400; color: #575752; }
+  #note { display: flex; flex: 1 1 100%; gap: 8px; }
+  #text { font: inherit; flex: 1; min-width: 0; min-height: 40px; padding: 8px 12px; border: 1px solid #85857f; border-radius: 6px; background: #fff; color: var(--ink); }
+  #text:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+  button { font: inherit; padding: 8px 14px; min-height: 40px; border: 1px solid #b9b9b2; border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--ink); }
+  button.main { background: var(--ink); border-color: var(--ink); color: #fff; }
+  #note:not([hidden]) ~ :is(#buttons, #ways) .main { background: #fff; color: var(--ink); } /* while they write, sending is the thing to do */
+  button:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main id="stage"><iframe id="page" title="Your page"></iframe><div id="three" hidden></div><div id="ring" hidden></div></main>
+<div id="bar"><form id="note" hidden><input id="text" maxlength="500" autocomplete="off" required></form><p id="say" role="status" tabindex="-1"></p><span id="buttons" style="display:contents"></span><div id="ways" hidden></div></div>
+<script type="module">
+import { find, pathOf, pieces, press } from './look.mjs'
+
+// The words of this page. The agent puts them in the person's language, in words.json (see SKILL.md).
+const WORDS = {
+  lang: 'en',
+  ask: 'Click on anything that looks wrong.',
+  first: 'You get two versions of it, and keep the better one.',
+  kept: 'Kept:',
+  below: 'Choose with the buttons below, or go back.',
+  off: 'Something looks off, I can’t say where',
+  good: 'It looks good',
+  back: 'Go back',
+  again: 'Undo the last choice',
+  forward: 'See those two again',
+  undo: 'Take the last change back',
+  phone: 'See it on a phone',
+  computer: 'See it on a computer',
+  soon: 'I will make two versions of what you clicked.',
+  working: 'Making two versions of what you clicked…',
+  looking: 'Looking for what is off…',
+  time: 'It takes a minute or two. The name of this tab changes when they are ready.',
+  ready: 'Two versions are ready',
+  title: 'Your page',
+  saving: 'Keeping your choice…',
+  undoing: 'Taking your last choice back…',
+  stale: 'The page was changed meanwhile, so I am making the two again…',
+  oops: 'Clicked by accident? Go back now, and nothing happens.',
+  slow: 'This is taking longer than usual. The chat may say why.',
+  alone: 'Nobody is answering. Go to the chat and write “go on”.',
+  one: 'One place at a time: wait for these two, or go back.',
+  which: 'What about this button?',
+  change: 'It looks wrong',
+  use: 'I just want to use it',
+  note: 'Write a note',
+  hint: 'Only if you want to: what you would like here',
+  send: 'Send',
+  more: 'Send and see two new ones',
+  noted: 'Got your note. Making two versions…',
+  choose: 'Point at each one to see it. Which is better?',
+  was: 'Before',
+  keep: 'This one',
+  neither: 'Neither, try again',
+  done: 'Done, and your choices are saved in the page. You can close this tab. To go on, say so in the chat.',
+  stopped: 'The program behind this page has stopped. Ask for it again in the chat.',
+}
+const $ = (id) => document.getElementById(id), stage = $('stage'), page = $('page'), ring = $('ring'), three = $('three'), ways = $('ways')
+let state = null, drawn = '', phone = false, since = 0, asked = null, asking = false, using = false
+const uses = [] // the page's own buttons they used: used again wherever the page is opened anew
+
+const act = async (e) => {
+  ring.hidden = true
+  let ok = false
+  try { ok = (await fetch('event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...size(), uses, ...e, dark: matchMedia('(prefers-color-scheme: dark)').matches }) })).ok } catch {}
+  await tick()
+  return ok
+}
+const free = () => state?.stage === 'idle'
+const size = () => ({ width: phone ? 390 : stage.clientWidth, height: stage.clientHeight })
+const from = (n) => { const u = new URL(state.page, location.origin); if (n) u.searchParams.set('__refine', n); return u.pathname + u.search }
+
+// A click in a page is a choice, never a link followed or a form sent
+function watch(frame, onpick, onhover) {
+  const win = frame.contentWindow, doc = frame.contentDocument, still = doc.createElement('style')
+  // another site inside the page would keep the click; and no hand over a link, which does nothing here
+  still.textContent = 'iframe,object,embed{pointer-events:none!important}*{cursor:default!important}'
+  doc.head.append(still)
+  frame.still = still
+  const under = (x, y) => {
+    let e = doc.elementFromPoint(x, y)
+    for (let in_; (in_ = e?.shadowRoot?.elementFromPoint(x, y)) && in_ !== e; ) e = in_
+    return e?.ownerSVGElement ?? e
+  }
+  let down = null
+  for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'submit', 'keydown']) win.addEventListener(type, (e) => {
+    if (using) return
+    if (type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return
+    if (type === 'keydown' && e.target === doc.body) return
+    e.stopImmediatePropagation()
+    if (!type.startsWith('pointer')) e.preventDefault()
+    if (type === 'pointerdown') down = e.button === 0 ? [e.clientX, e.clientY] : null
+    // moved a lot: they were scrolling or selecting, not pointing
+    if (type === 'pointerup' && down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8) onpick(under(e.clientX, e.clientY))
+    if (type === 'keydown') onpick(e.target)
+  }, true)
+  if (!onhover) return
+  win.addEventListener('pointermove', (e) => onhover(under(e.clientX, e.clientY)), true)
+  doc.documentElement.addEventListener('pointerleave', () => onhover(null))
+  win.addEventListener('scroll', () => onhover(null), true)
+}
+
+const mark = (e, frame = page) => {
+  ring.hidden = !e
+  ring.className = ''
+  if (!e) return
+  const r = e.getBoundingClientRect(), a = frame.getBoundingClientRect(), b = stage.getBoundingClientRect()
+  // no further than the edges, so that a piece larger than the screen is marked too
+  const x = a.left - b.left, y = a.top - b.top, left = Math.max(x + r.left - 5, 2), top = Math.max(y + r.top - 5, 2)
+  const width = Math.min(x + r.right + 5, b.width - 2) - left, height = Math.min(y + r.bottom + 5, b.height - 2) - top
+  ring.hidden = width <= 0 || height <= 0
+  Object.assign(ring.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` })
+}
+// under the mouse while they look for what is wrong; on what they clicked while they wait
+const ground = (e) => /^(html|body)$/.test(e?.localName) // the empty ground is no piece
+const hover = (e) => mark(asked ?? (free() ? (ground(e) ? null : e) : state?.stage === 'working' && state.spot ? find(page.contentDocument, state.spot) : null))
+const named = (e) => ({ key: pieces(page.contentDocument).find((p) => p.e === e)?.key ?? '', path: pathOf(e), words: (e.textContent.replace(/\s+/g, ' ').trim() || e.getAttribute('aria-label') || e.getAttribute('alt') || e.localName).slice(0, 60) })
+const point = async (e) => {
+  if (!e || performance.now() - since < 400) return // the second half of a double click on one of the two
+  if (!free() && !state?.early) return nudge()
+  const does = control(e)
+  if (!does) return wrong(e)
+  asking = true
+  if (state.early) await act({ type: 'pause' }) // the place they clicked before keeps its turn while they answer
+  asking = false
+  asked = does
+  drawn = ''
+  draw()
+  mark(asked)
+}
+// What is written and not sent yet goes with the click
+async function go(e) {
+  if (await act({ ...e, text: note.hidden ? '' : text.value })) (text.value = ''), (note.hidden = true)
+}
+function wrong(e) {
+  const r = e.getBoundingClientRect(), win = page.contentWindow
+  asked = null
+  drawn = ''
+  if (ground(e)) return go({ type: 'off' })
+  go({ type: 'point', ...named(e), y: r.top + win.scrollY, width: win.innerWidth, height: win.innerHeight })
+}
+// Something of the page that does a thing here when it is clicked. Not a link that leads away, nor a form to send
+// shortcut: fields to write in and lists to choose from only count as looking wrong; they need the keyboard let through
+function control(e) {
+  const a = e.closest('a[href]'), b = e.closest('button, summary, label, input:is([type=checkbox], [type=radio], [type=button], [type=submit], [type=image]), [role=button], [role=tab], [role=switch], [role=menuitem], [aria-expanded]')
+  if ((a && !a.getAttribute('href').startsWith('#')) || (b?.form && /^(submit|image)$/.test(b.type))) return null
+  page.still.disabled = true
+  const hand = getComputedStyle(e).cursor === 'pointer'
+  page.still.disabled = false
+  return b ?? a ?? (hand ? e : null)
+}
+function use(doc, e) {
+  using = true
+  try { if (e) press(e) } finally { using = false }
+}
+const replay = (doc) => { for (const u of uses) use(doc, find(doc, u)) }
+// A click that does nothing is a click made again, harder
+let calm
+function nudge() {
+  const why = { working: 'one', choose: 'below' }[state?.stage]
+  if (!why) return
+  const small = $('say').querySelector('small') ?? $('say').appendChild(document.createElement('small'))
+  small.textContent = say(why)
+  clearTimeout(calm)
+  calm = setTimeout(() => (state.stage === 'choose' ? small.remove() : (drawn = '')), 5000)
+}
+
+let at = 0
+page.addEventListener('load', () => {
+  // sent somewhere else by its own program: back to the page
+  if (page.contentWindow.location.pathname !== new URL(page.src).pathname) return void (page.src = page.src)
+  watch(page, point, hover)
+  replay(page.contentDocument)
+  page.contentWindow.scrollTo({ top: at, behavior: 'instant' })
+  if (state.stage !== 'choose') three.hidden = true
+  hover(null)
+})
+function show() {
+  at = place() ?? page.contentWindow?.scrollY ?? 0
+  page.src = from(0)
+}
+
+// The page as it was and the two, at their real size, in the same place. Pointing at one shows it, so looking costs
+// no click, and nobody keeps one they are not looking at.
+// `seen` is the last one they saw loaded: a slow one goes to the same place when it comes.
+let frames = [], on = 1, high = null, seen = null, met, aim = null, soon
+const place = () => (three.hidden ? null : frames[on]?.contentWindow?.scrollY)
+const spot = (f) => f?.contentDocument && state.offer && find(f.contentDocument, state.offer.spot)
+function choose({ labels, spot: { y } }) {
+  clearTimeout(soon)
+  aim = null
+  on = 1
+  met = new Set([0, 1]) // the page as it was, they know
+  high = seen = null
+  mark(null)
+  frames = [0, 1, 2].map((n) => {
+    const f = document.createElement('iframe')
+    f.title = n ? labels[n - 1] : say('was')
+    f.style.width = phone ? '390px' : '100%'
+    f.addEventListener('load', () => {
+      if (state.stage !== 'choose') return
+      replay(f.contentDocument)
+      const win = f.contentWindow, r = spot(f)?.getBoundingClientRect()
+      high ??= Math.max(40, (win.innerHeight - Math.min(r?.height ?? 0, win.innerHeight)) / 2) // the same for the three
+      win.scrollTo({ top: (r?.top ?? y) + win.scrollY - high, behavior: 'instant' })
+      f.ready = true
+      if (seen) align(seen, f)
+      watch(f, nudge) // a click in it chooses nothing: only the buttons do
+      // the mark stays until they scroll, go to the piece, or look at another one
+      const fade = () => void (frames[on] === f && (ring.className = 'gone'))
+      setTimeout(() => {
+        if (state.stage !== 'choose' || frames[n] !== f) return
+        win.addEventListener('scroll', fade)
+        win.addEventListener('pointermove', (e) => spot(f)?.contains(e.target) && fade())
+        if (n === on && ring.className !== 'gone') mark(spot(f), f)
+      }, 100) // after the scroll above has been told
+    })
+    f.src = from(n)
+    return f
+  })
+  three.replaceChildren(...frames)
+  three.hidden = false
+  ways.replaceChildren(...frames.map((f, n) => {
+    const way = document.createElement('div'), see = button('see', () => (n === on ? mark(spot(f), f) : look(n))) // once more on its name: where it changed
+    see.textContent = n ? `${n}. ${labels[n - 1]}` : say('was')
+    way.className = 'way'
+    see.className = 'see'
+    // nobody keeps one they have not seen: a finger cannot point, so its first tap shows it and the next one keeps it
+    const keep = button('keep', () => (met.has(n) ? act({ type: 'pick', n }) : look(n)))
+    keep.setAttribute('aria-label', `${say('keep')}: ${f.title}`)
+    way.append(see, keep)
+    // not while the mouse only passes over it on its way to another one, nor when it was resting where this came up
+    way.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || aim === n) return
+      aim = n
+      clearTimeout(soon)
+      soon = setTimeout(look, 120, n)
+    })
+    way.addEventListener('pointerleave', () => { aim = null; clearTimeout(soon) })
+    way.addEventListener('focusin', (e) => e.target.matches(':focus-visible') && look(n))
+    return way
+  }), button('neither', () => act({ type: 'pick', n: null })))
+  dress()
+}
+function dress() {
+  for (const [n, f] of frames.entries()) f.className = n === on ? 'on' : ''
+  for (const [n, w] of [...ways.querySelectorAll('.way')].entries()) {
+    w.classList.toggle('on', n === on)
+    w.firstChild.setAttribute('aria-pressed', n === on)
+    w.lastChild.classList.toggle('main', n === on)
+  }
+}
+// The page stands still and what changed moves, as long as it is in sight. If not, it stays where it was on the
+// screen and the page moves; far below it, what comes after it does.
+function align(a, b) {
+  const [x, y] = [a, b].map((f) => spot(f)?.getBoundingClientRect()), { scrollY, innerHeight } = a.contentWindow
+  const top = y ? y.top + b.contentWindow.scrollY - scrollY : 0 // where it would be
+  if (!x || !y || (x.bottom > 0 && top >= 0 && top + Math.min(y.height, 80) <= innerHeight)) b.contentWindow.scrollTo({ top: scrollY, behavior: 'instant' })
+  else b.contentWindow.scrollBy({ top: x.bottom < 0 ? y.bottom - x.bottom : y.top - x.top, behavior: 'instant' })
+}
+function look(n) {
+  clearTimeout(soon)
+  if (n === on || state.stage !== 'choose') return
+  if (frames[on].ready) seen = frames[on]
+  on = n
+  met.add(n)
+  if (seen && frames[n].ready) align(seen, frames[n])
+  ring.className = 'gone' // they know the place by now, and a frame around it would be judged with it
+  dress()
+}
+new ResizeObserver(() => {
+  if (state?.stage !== 'choose') hover(null)
+  else if (!ring.className) mark(spot(frames[on]), frames[on])
+}).observe(stage)
+
+const say = (k) => state?.words?.[k] ?? WORDS[k]
+function button(k, run, main) {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.textContent = say(k)
+  b.dataset.do = k
+  if (main) b.className = 'main'
+  b.addEventListener('click', (e) => e.detail < 2 && run()) // a double click is one click
+  return b
+}
+// The note stays open, with what is in it, while the page goes on: the two may come while someone writes
+const note = $('note'), text = $('text'), send = button('send', () => {}, true)
+send.type = 'submit'
+note.append(send)
+note.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  if (!text.value.trim()) return
+  send.disabled = true // once, however often they press
+  if (await act({ type: 'note', text: text.value, n: on })) (text.value = ''), (note.hidden = true)
+  send.disabled = false
+})
+note.addEventListener('keydown', (e) => { if (e.key === 'Escape') note.hidden = true })
+const write = () => { note.hidden = !note.hidden; if (!note.hidden) text.focus() }
+const turn = () => { phone = !phone; drawn = ''; draw() }
+
+let rev = null, wide = null
+function draw() {
+  const s = state
+  if (s.offer) phone = !!s.offer.spot.phone
+  const now = JSON.stringify([s.stage, s.noted, s.rev, s.why, !!s.spot, s.offer?.when, s.words, phone, s.way, s.forward, s.held, s.paused, s.alone, s.slow, s.kept, s.changed])
+  if (now === drawn) return
+  drawn = now
+  if (!free() && !s.paused) asked = null
+  since = performance.now()
+  const had = document.activeElement?.dataset?.do
+  page.style.width = phone ? '390px' : '100%'
+  if (rev !== s.rev || wide !== phone) { rev = s.rev; wide = phone; show() } else if (s.stage !== 'choose' && !three.hidden) {
+    page.contentWindow.scrollTo({ top: place() ?? 0, behavior: 'instant' })
+    three.hidden = true
+  }
+  ways.hidden = s.stage !== 'choose'
+  if (s.offer) choose(s.offer)
+  else hover(null)
+  $('say').textContent = asked ? say('which') : s.alone ? say('alone') : say({ idle: 'ask', accepted: 'done', choose: 'choose', saving: s.why === 'undo' ? 'undoing' : 'saving', working: s.why === 'stale' ? 'stale' : s.noted ? 'noted' : !s.spot ? 'looking' : s.held ? 'soon' : 'working' }[s.stage])
+  const busy = s.stage === 'working' && !asked, more = asked ? '' : s.held ? (s.way ? say('oops') : '') : s.alone ? '' : s.slow ? say('slow') : busy ? say('time') : !free() ? '' : s.kept ? `${say('kept')} “${s.kept}”` : s.changed ? '' : say('first')
+  $('bar').className = busy && !s.alone ? 'busy' : ''
+  if (more) $('say').append(Object.assign(document.createElement('small'), { textContent: more }))
+  document.documentElement.lang = say('lang')
+  document.title = s.stage === 'choose' ? `● ${say('ready')}` : s.alone ? say('alone') : busy ? `… ${say('working')}` : say('title')
+  text.placeholder = say('hint')
+  text.setAttribute('aria-label', say('note'))
+  send.textContent = say(s.stage === 'choose' ? 'more' : 'send')
+  if (s.stage === 'accepted') note.hidden = true
+  const note_ = button('note', write), view = button(phone ? 'computer' : 'phone', turn)
+  const back = [...(s.forward ? [button('forward', () => act({ type: 'forward' }))] : []), ...(s.way ? [button(s.way, () => act({ type: s.way === 'undo' ? 'undo' : 'back' }), s.held)] : [])]
+  const none = () => { asked = null; drawn = ''; s.paused ? act({ type: 'resume' }) : draw() }
+  $('buttons').replaceChildren(...(asked ? [
+    button('change', () => wrong(asked)),
+    button('use', () => {
+      const e = asked
+      none()
+      if (uses.length === 100) return (uses.length = 0), show() // as many as are kept: the page as it came
+      uses.push(named(e))
+      use(page.contentDocument, e)
+    }),
+    button('back', none),
+  ] : {
+    choose: [note_, ...back],
+    working: [note_, view, ...back],
+    // black only once something was changed: before that, the thing to do is to click on the page
+    idle: [note_, view, ...back, button('off', () => go({ type: 'off' })), button('good', () => act({ type: 'accept' }), s.changed)],
+  }[s.stage] ?? back))
+  // the button they were on is a new one now: keyboards go on from there
+  if (had && document.activeElement === document.body) (document.querySelector(`[data-do=${{ phone: 'computer', computer: 'phone' }[had] ?? had}]`) ?? $('say')).focus()
+}
+async function tick() {
+  try {
+    const r = await fetch('state')
+    const first = !state
+    state = await r.json()
+    if (first) uses.push(...state.uses) // the page was opened anew: as they had it
+    if (state.paused && !asked && !asking) return void act({ type: 'resume' }) // the question went away with the page
+    draw()
+  } catch {
+    if (!state) return
+    $('say').textContent = say('stopped')
+    asked = null
+    $('buttons').replaceChildren()
+    ways.hidden = ring.hidden = true // a note half written stays
+    $('bar').className = drawn = ''
+    document.title = say('stopped')
+  }
+}
+setInterval(tick, 700)
+tick()
+</script>
+</body>
+</html>

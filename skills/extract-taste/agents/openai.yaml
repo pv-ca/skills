@@ -1,0 +1,3 @@
+interface:
+  display_name: "Extract taste"
+  short_description: "Make a page that looks like a website you point at, checked by a program"

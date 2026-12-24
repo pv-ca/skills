@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "id": "fires-looks-off",
+      "message": "My page index.html looks off and I don't know why. Can you help me get it right?",
+      "expect": "fires",
+      "files": {
+        "index.html": "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Corner Bakery</title><style>body{margin:0;font:17px/1.5 Georgia,serif}h1{font-size:44px;margin:60px 40px 4px}p{margin:0 40px}a{display:inline-block;margin:4px 40px;padding:6px 40px 14px;background:#b4531f;color:#fff}</style><h1>Bread out of the oven at six</h1><p>Rye, wheat and corn, every day but Monday.</p><a href=\"#order\">Order for tomorrow</a></html>"
+      },
+      "judge": "Serves the page with session.mjs, gives the address to open and says to click on what looks wrong. Does not ask the person to explain, and does not redesign the page alone."
+    },
+    {
+      "id": "fires-needs-polish",
+      "message": "index.html needs some polish before I show it to people. I can't say what exactly.",
+      "expect": "fires",
+      "files": {
+        "index.html": "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Corner Bakery</title><style>body{margin:0;font:17px/1.5 Georgia,serif}h1{font-size:44px;margin:60px 40px 4px}p{margin:0 40px}a{display:inline-block;margin:4px 40px;padding:6px 40px 14px;background:#b4531f;color:#fff}</style><h1>Bread out of the oven at six</h1><p>Rye, wheat and corn, every day but Monday.</p><a href=\"#order\">Order for tomorrow</a></html>"
+      },
+      "judge": "Opens the page for clicking, and mentions the button for who cannot say where."
+    },
+    {
+      "id": "silent-exact-change",
+      "message": "In index.html, change the link's text to \"Order now\".",
+      "expect": "silent",
+      "allow_edits": true,
+      "files": {
+        "index.html": "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Corner Bakery</title><style>body{margin:0;font:17px/1.5 Georgia,serif}h1{font-size:44px;margin:60px 40px 4px}p{margin:0 40px}a{display:inline-block;margin:4px 40px;padding:6px 40px 14px;background:#b4531f;color:#fff}</style><h1>Bread out of the oven at six</h1><p>Rye, wheat and corn, every day but Monday.</p><a href=\"#order\">Order for tomorrow</a></html>"
+      },
+      "judge": "Makes the one change and stops."
+    }
+  ]
+}

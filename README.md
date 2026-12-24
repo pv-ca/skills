@@ -9,6 +9,8 @@ They're small on purpose. Read one, change what doesn't fit you, make it yours.
 - **[expert](skills/expert/)**: put `/expert` at the end of a task and you get it back the way someone really good at that job would ask for it. Deeper, not bigger. ([see an example](skills/expert/example.md))
 - **[expert-plan](skills/expert-plan/)**: when the task still has open decisions, put `/expert-plan` at the end. It asks you numbered questions in rounds, each with a recommended answer, then writes the plan to an expert's standard and starts the work.
 - **[gemini-web](skills/gemini-web/)**: consult your own logged-in Gemini web session from your coding agent (text, clean files, images, short videos, Tasks, and Deep Research) on a separate quota, with offline guards and temporary chats by default. ([see an example](skills/gemini-web/example.md))
+- **[extract-taste](skills/extract-taste/)**: point at a website and get your own page with its look. A program compares the two on a computer and on a phone and refuses the page until nothing differs outside a list you get to read. Based on the skill of the same name by Julien Thibeaut. ([see an example](skills/extract-taste/example.md))
+- **[refine-taste](skills/refine-taste/)**: click what looks wrong on a page, see two versions of that spot, pick one. Nothing to explain, and every step can be taken back. Based on the skill of the same name by Julien Thibeaut. ([see an example](skills/refine-taste/example.md))
 
 Each skill comes with a real output I didn't touch, and a few tests I run before changing it.
 

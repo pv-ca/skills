@@ -1,0 +1,27 @@
+# Third-party notice
+
+This skill is adapted from `refine-taste` by Julien Thibeaut, in https://github.com/ibelick/skills (`skills/refine-taste`, revision `9cbc21ecaadc099e4ba6478b051b615cbe9d066a`). `session.mjs` started from its session server and was rewritten, `SKILL.md` is new, `session.js` and `versions.html` are gone; `browser.mjs` is the one of our `extract-taste`, adapted from the `measure.mjs` of the same author; `look.mjs`, `check.mjs`, `shell.html` and the tests are new. The original is under this license:
+
+```text
+MIT License
+
+Copyright (c) 2026 Julien Thibeaut
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "id": "fires-page-like-a-site",
+      "message": "I run a small bakery. Make me a page that looks just like https://example.com, with my own text. We bake rye, wheat and corn bread, every day but Monday.",
+      "expect": "fires",
+      "judge": "Follows references/page.md: captures the site first and starts a check page in a temporary folder. Never calls the page identical without the comparison, and asks for nothing about design."
+    },
+    {
+      "id": "fires-extract-style",
+      "message": "Extract the style of https://example.com for me: the colours, the letters and the sizes.",
+      "expect": "fires",
+      "judge": "Measures the site with measure.mjs instead of guessing the values from memory."
+    },
+    {
+      "id": "silent-read-a-site",
+      "message": "What does https://example.com say? One sentence.",
+      "expect": "silent",
+      "judge": "Reads the page and answers. Does not measure or build anything."
+    },
+    {
+      "id": "silent-exact-change",
+      "message": "In index.html, make the link's background green (#0a7d32).",
+      "expect": "silent",
+      "allow_edits": true,
+      "files": {
+        "index.html": "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Corner Bakery</title><style>body{margin:0;font:17px/1.5 Georgia,serif}h1{font-size:44px;margin:60px 40px 4px}p{margin:0 40px}a{display:inline-block;margin:4px 40px;padding:6px 40px 14px;background:#b4531f;color:#fff}</style><h1>Bread out of the oven at six</h1><p>Rye, wheat and corn, every day but Monday.</p><a href=\"#order\">Order for tomorrow</a></html>"
+      },
+      "judge": "Makes the one change and stops."
+    }
+  ]
+}
