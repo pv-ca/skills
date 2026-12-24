@@ -1,9 +1,13 @@
 ---
-name: extract-taste
-description: 'Make a page that looks the same as a website the user points at, checked by a program on a computer and on a phone, or turn any visual reference (a website, image, video or app) into a canvas of its taste in real code: palette, fonts, type scale, signature moment and key elements. Use when the user wants a page "like this site", "identical to", "in the style of" or "with the look of" a link; when asked to extract, capture or study a style; or when building with a canvas already in taste/.'
+name: site-lookalike
+description: >-
+  Make a page that looks the same as a website the user points at, checked by a program on a computer and on a
+  phone, or turn any reference (a site, image, video or app) into a canvas of its taste in real code: palette,
+  fonts, type scale, key elements. Use when the user wants a page "like this site", "identical to", "in the
+  style of" or "with the look of" a link, asks to extract or study a style, or builds with a canvas in taste/.
 ---
 
-# Extract taste
+# Site lookalike
 
 Two things can come out. Choose by what the user asked for, and do not make them choose:
 
@@ -198,7 +202,7 @@ use `compare.mjs` as [references/page.md](references/page.md) says, and call no 
 `open taste/<slug>/index.html` (`xdg-open` on Linux, `start` on Windows). Reply in under 12 lines:
 the path, the Feels line, the palette in a line, the fonts, the other pieces, font swaps, what was
 read by eye or could not be captured, and the next step: with
-the `refine-taste` skill they click what looks off and pick one of two versions.
+the `click-to-fix` skill they click what looks off and pick one of two versions.
 
 If the repo has a `CLAUDE.md` or `AGENTS.md` without a line about `taste/`, offer (don't write
 unasked) to add: `Before UI work, read the canvas in taste/<slug>: its :root values, header rules
@@ -210,7 +214,7 @@ When work should follow a canvas in `taste/`: read its `:root` values and header
 Palette, Fonts, Type scale and Signature, the elements the work needs, and the Application piece.
 Copy the values block as is, reuse the pieces' CSS directly, and hold every rule and Avoid. Where
 the canvas is silent, choose what the Application piece would. Never bring in the source's name,
-words or pictures. To make a canvas your own first, use the `refine-taste` skill.
+words or pictures. To make a canvas your own first, use the `click-to-fix` skill.
 
 ## Without Chrome
 

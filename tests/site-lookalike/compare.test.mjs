@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, it } from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { capture } from './capture.mjs'
-import { compare, filesOf, write } from './compare.mjs'
+import { capture } from '../../skills/site-lookalike/capture.mjs'
+import { compare, filesOf, write } from '../../skills/site-lookalike/compare.mjs'
 
 const dir = mkdtempSync(join(tmpdir(), 'compare-test-'))
 after(() => rmSync(dir, { recursive: true, force: true }))
@@ -460,7 +460,7 @@ describe('compare', { concurrency: 2 }, () => {
     server.close()
   })
   it('answers a script: 1 refused, 2 not measured, and never hangs on a dead browser', async () => {
-    const run = (args, env = {}) => new Promise((ok) => execFile(process.execPath, [fileURLToPath(new URL('./compare.mjs', import.meta.url)), ...args], { env: { ...process.env, ...env }, timeout: 60_000 }, (e, out, err) => ok({ code: e?.code ?? 0, text: out + err })))
+    const run = (args, env = {}) => new Promise((ok) => execFile(process.execPath, [fileURLToPath(new URL('../../skills/site-lookalike/compare.mjs', import.meta.url)), ...args], { env: { ...process.env, ...env }, timeout: 60_000 }, (e, out, err) => ok({ code: e?.code ?? 0, text: out + err })))
     const [refused, absent, dead, nowhere] = await Promise.all([run([base, page(swap(CSS, '#887c71', '#887c81')), join(dir, 'out')]), run([base, join(dir, 'none.html'), dir]), run([base, base, dir], { CHROME_PATH: '/bin/false' }), run([base, base, dir, '--keep'])])
     assert.equal(refused.code, 1)
     assert.match(readFileSync(join(dir, 'out', 'report.md'), 'utf8'), /^# Not identical/)
@@ -491,7 +491,7 @@ describe('compare', { concurrency: 2 }, () => {
     assert.deepEqual(filesOf('.a { background: url(in.svg) } .b::before { content: "<img src=no.png>" }', true), ['in.svg'])
   })
   it('approves only what it compared, whole, and says when it could not keep it', async () => {
-    const run = (args) => new Promise((ok) => execFile(process.execPath, [fileURLToPath(new URL('./compare.mjs', import.meta.url)), ...args], { timeout: 60_000 }, (e, out, err) => ok({ code: e?.code ?? 0, text: out + err })))
+    const run = (args) => new Promise((ok) => execFile(process.execPath, [fileURLToPath(new URL('../../skills/site-lookalike/compare.mjs', import.meta.url)), ...args], { timeout: 60_000 }, (e, out, err) => ok({ code: e?.code ?? 0, text: out + err })))
     const html = readFileSync(fileURLToPath(base), 'utf8'), at = (name) => join(dir, name, 'approved', 'page.html')
     // a page that takes files from beside it would lose them
     writeFileSync(join(dir, 'parts.css'), '.late { background: url(in-the-sheet.svg) }')

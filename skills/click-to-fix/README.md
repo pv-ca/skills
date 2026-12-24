@@ -1,4 +1,4 @@
-# refine-taste
+# click-to-fix
 
 Mend what looks wrong on a page by clicking on it, with nothing to explain.
 
@@ -38,6 +38,6 @@ only this computer, on 127.0.0.1. Made and tested on Linux; not tested on Window
 The program sees what is broken, not what is ugly. In a test with 70 bad versions made on purpose, it let 15 through;
 the agent also looks at the pictures, and you have the last word. It refused 2 of 53 good ones.
 
-The tests (`node --test session.test.mjs`) take about 5 minutes.
+The tests (`node --test tests/click-to-fix/session.test.mjs`, from a clone of the collection) take about 5 minutes.
 
 Based on `refine-taste` by Julien Thibeaut, MIT: see [THIRD-PARTY.md](THIRD-PARTY.md).

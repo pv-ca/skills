@@ -204,7 +204,7 @@ Tell the person, in their words and in this order:
 3. **That their own brand's rules were not applied in this version**: the colours, letters and shapes are the source's.
 4. That publishing a page too close to a brand's can bring legal trouble: before it goes public, it should carry their
    own words, pictures and marks.
-5. That if something looks off, they do not have to say what: with the `refine-taste` skill they
+5. That if something looks off, they do not have to say what: with the `click-to-fix` skill they
    click it and pick one of two versions.
 
 Then remove `T`, all of it: the check page, the captures and the reports hold someone else's words and pictures.

@@ -1,6 +1,6 @@
 # Third-party notice
 
-This skill is adapted from `refine-taste` by Julien Thibeaut, in https://github.com/ibelick/skills (`skills/refine-taste`, revision `9cbc21ecaadc099e4ba6478b051b615cbe9d066a`). `session.mjs` started from its session server and was rewritten, `SKILL.md` is new, `session.js` and `versions.html` are gone; `browser.mjs` is the one of our `extract-taste`, adapted from the `measure.mjs` of the same author; `look.mjs`, `check.mjs`, `shell.html` and the tests are new. The original is under this license:
+This skill is adapted from `refine-taste` by Julien Thibeaut, in https://github.com/ibelick/skills (`skills/refine-taste`, revision `9cbc21ecaadc099e4ba6478b051b615cbe9d066a`). `session.mjs` started from its session server and was rewritten, `SKILL.md` is new, `session.js` and `versions.html` are gone; `browser.mjs` is the one of our `site-lookalike`, adapted from the `measure.mjs` of the same author; `look.mjs`, `check.mjs`, `shell.html` and the tests are new. The original is under this license:
 
 ```text
 MIT License

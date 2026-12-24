@@ -84,6 +84,28 @@ class CheckTest(unittest.TestCase):
         self.assertTrue(any("interface.display_name" in e for e in errors))
         self.assertTrue(any("no description" in e for e in errors))
 
+    def test_description_over_the_limit_fails(self):
+        make(self.root, "good")
+        self.readme("skills/good/")
+        skill = self.root / "skills/good/SKILL.md"
+        for style in (">-\n  ", ""):  # folded over two lines, and on one line
+            for size, bad in ((1024, False), (1025, True)):
+                text = "a" * 600 + (" " if not style else "\n  ") + "b" * (size - 601)
+                skill.write_text(f"---\nname: good\ndescription: {style}{text}\n---\n")
+                self.assertEqual(any("the limit is 1024" in e for e in check(self.root)), bad, (style, size))
+
+    def test_comment_in_frontmatter_is_not_part_of_a_value(self):
+        make(self.root, "good")
+        self.readme("skills/good/")
+        (self.root / "skills/good/SKILL.md").write_text("---\nname: good\n# note\ndescription: short\n# note\n---\n")
+        self.assertEqual(check(self.root), [])
+
+    def test_empty_folded_description_fails(self):
+        make(self.root, "good")
+        self.readme("skills/good/")
+        (self.root / "skills/good/SKILL.md").write_text("---\nname: good\ndescription: >-\n---\n")
+        self.assertTrue(any("no description" in e for e in check(self.root)))
+
     def test_eval_runs_output_is_ignored(self):
         make(self.root, "good")
         self.readme("skills/good/")

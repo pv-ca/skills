@@ -1,17 +1,10 @@
 ---
 name: expert
-description: >
-  Turn a task or prompt into a deeper version of itself, not a bigger one.
-  Before rewriting, say what a top professional in the field would do that the
-  user isn't asking for, the rawest source material they would start from, the
-  specific methods and tools they would use, what (other than the user or the
-  model) would show the result is right, how the work most likely fails, what
-  must stay untouched, what is still unverified, and the first step. Then
-  rewrite the prompt to ask for exactly that. USE WHEN: /expert, "be
-  ambitious", "make this prompt deeper", "what would an expert do here", "raise
-  the bar on this task", "rewrite my prompt like a pro would ask it". NOT FOR:
-  expanding scope, adding features, or general prompt polishing for tone or
-  length.
+description: >-
+  Rewrite a task or prompt the way a top professional in its field would ask for it: deeper, not bigger. Use
+  when the user types /expert or says "be ambitious", "make this prompt deeper", "what would an expert do here",
+  "raise the bar on this task" or "rewrite my prompt like a pro would ask it". Not for adding scope or features,
+  or for polishing tone or length.
 ---
 
 # Expert

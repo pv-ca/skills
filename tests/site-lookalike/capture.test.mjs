@@ -10,7 +10,7 @@ import { after, before, describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const dir = mkdtempSync(join(tmpdir(), 'capture-test-'))
-const program = fileURLToPath(new URL('./measure.mjs', import.meta.url))
+const program = fileURLToPath(new URL('../../skills/site-lookalike/measure.mjs', import.meta.url))
 const measure = (...args) => new Promise((ok) => execFile(process.execPath, [program, ...args], { timeout: 90_000 }, (e, out, err) => ok({ code: e?.code ?? 0, text: out + err })))
 
 const CSS = `* { box-sizing: border-box; margin: 0 } body { background: #efefef; color: #111; font: 18px/24px Arial, sans-serif }
@@ -116,7 +116,7 @@ describe('capture', { concurrency: 2 }, () => {
     })
   }
   it('leaves no browser folder behind, finished or stopped half way', { skip: process.platform === 'win32' }, async () => {
-    const own = mkdtempSync('/tmp/left-'), env = { ...process.env, TMPDIR: own }, prog = fileURLToPath(new URL('measure.mjs', import.meta.url))
+    const own = mkdtempSync('/tmp/left-'), env = { ...process.env, TMPDIR: own }, prog = fileURLToPath(new URL('../../skills/site-lookalike/measure.mjs', import.meta.url))
     const start = (cmd) => spawn(process.execPath, [prog, cmd, at('/words'), join(own, 'a.png')], { env, stdio: 'ignore' })
     const ended = (p) => new Promise((ok) => p.on('exit', ok)), left = () => readdirSync(own).filter((f) => f !== 'a.png')
     assert.equal(await ended(start('shot')), 0)
@@ -131,7 +131,7 @@ describe('capture', { concurrency: 2 }, () => {
     rmSync(own, { recursive: true })
   })
   it('opens where the temporary folder has a long name', { skip: process.platform === 'win32' }, async () => {
-    const own = join(mkdtempSync(join(dir, 'long-')), 'x'.repeat(90)), prog = fileURLToPath(new URL('measure.mjs', import.meta.url))
+    const own = join(mkdtempSync(join(dir, 'long-')), 'x'.repeat(90)), prog = fileURLToPath(new URL('../../skills/site-lookalike/measure.mjs', import.meta.url))
     mkdirSync(own)
     const p = spawn(process.execPath, [prog, 'shot', at('/words'), join(own, 'a.png')], { env: { ...process.env, TMPDIR: own }, stdio: 'ignore' })
     assert.equal(await new Promise((ok) => p.on('exit', ok)), 0)

@@ -291,7 +291,7 @@ neueface-annotate::part(list){left:auto;right:12px;bottom:52px;translate:none}
       controls.append(s)
       return s
     }
-    // inside refine-taste's viewer: the URL hash says where this version sits (index.html sets it),
+    // inside click-to-fix's viewer: the URL hash says where this version sits (index.html sets it),
     // so ‹ vN › are drawn with the rest of the toolbar and nothing moves once the page is up
     const ver = new URLSearchParams(location.hash.slice(1))
     if (window.parent !== window && +ver.get('v') >= 1) {

@@ -22,7 +22,8 @@ No difference outside the list · desktop: 0 differences, 9 on the list, 100% of
 
 The check of the page with its own words: "Ready to hand over".
 
-Output, the message the person got. Only the address of the file was shortened:
+Output, the message the person got. Only two things were changed: the
+address of the file was shortened, and `refine-taste` became `click-to-fix`, the name that skill has now:
 
 ---
 
@@ -79,4 +80,4 @@ Montei a página com o visual da página inicial do Plausible. Antes de pôr as 
 - As regras da sua marca **não foram aplicadas** nesta versão. As cores, as letras e as formas são as do Plausible.
 - Publicar uma página parecida demais com a de outra marca pode dar problema legal. Antes de pôr no ar, ela precisa ter as suas imagens, o seu logotipo e, de preferência, as suas cores.
 
-Se algo parecer estranho, você não precisa explicar o quê. Com a ferramenta refine-taste, você clica no ponto e escolhe entre duas versões.
+Se algo parecer estranho, você não precisa explicar o quê. Com a ferramenta click-to-fix, você clica no ponto e escolhe entre duas versões.

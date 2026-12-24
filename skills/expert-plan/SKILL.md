@@ -1,18 +1,11 @@
 ---
 name: expert-plan
-description: >
-  Plan a task with the user in rounds of questions, then hand back the full
-  plan written to an expert's standard. First interview the user one round at
-  a time over a tree of decisions (each question numbered, with a recommended
-  answer), looking up facts yourself instead of asking. As soon as the last
-  round is answered, write the plan as a deeper prompt, not a bigger one: what
-  the work is for, the field, done when, expert moves, raw material, methods,
-  an external check, the likely failure, what stays off the table, what is
-  unverified, and the first step; then start carrying it out. USE WHEN:
-  /expert-plan, "plan this with me like an expert", "grill me and then write
-  the plan", "interview me before planning". NOT FOR:
-  rewriting a prompt with no questions (use expert), or only stress-testing an
-  idea with no plan at the end.
+description: >-
+  Plan a task with the user in rounds of numbered questions, each with a recommended answer, then write the plan
+  to an expert's standard and start the work. Looks up facts itself and asks only for decisions. Use when the
+  user types /expert-plan or says "plan this with me like an expert", "interview me before planning" or "grill
+  me and then write the plan". Not for rewriting a prompt with no questions (use expert), or for stress-testing
+  an idea with no plan at the end.
 ---
 
 # Expert plan

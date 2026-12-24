@@ -24,11 +24,14 @@ metadata:
 - `agents/openai.yaml` with `interface.display_name` and `interface.short_description`, for the Codex picker (checked).
 - A link from the top-level `README.md` as `skills/<name>/` (checked), under a heading that says what kind of work it serves.
 
+A skill's programs may have tests. Those stay in `tests/<name>/`, not in the skill folder, so nobody installs them.
+
 A draft needs only `SKILL.md`, and must not be linked from the top-level `README.md` (checked).
 
 ## Writing a skill
 
 - Model-invoked is the default: the description says what it does and what should fire it. A skill that only a person should start sets `disable-model-invocation: true` in the frontmatter and `policy: { allow_implicit_invocation: false }` in `agents/openai.yaml`, and its description is one plain line.
+- The description has at most 1,024 characters, the limit of the [format](https://agentskills.io/specification) (checked). Aim for under 500: every agent that has the skill reads it in every conversation. Say what the skill does, then when to use it, then what it is not for.
 - A skill that a person types in the middle of a message must stay model-invoked, or the model will not recognise the tag.
 - To use another skill, say to call the Skill tool with its name, one call per skill. Never link into another skill's folder.
 - A skill that starts a subagent says to start it with a fresh context.
@@ -41,7 +44,7 @@ A draft needs only `SKILL.md`, and must not be linked from the top-level `README
 2. Change it.
 3. Run the evals again and judge each `result.md` against its `judge` line. A case that passed before and fails now blocks the change.
 4. If the output changed in a way a user would see, regenerate `example.md` from a real run.
-5. Add a line under `## Unreleased` in `CHANGELOG.md`, with the eval result.
+5. Add a line under `## Unreleased` in `CHANGELOG.md`: what a user would notice, in one or two sentences, and the eval result in a few words. Measurements, reviews and reasons go in the commit message.
 
 `expert-plan` carries its own copy of the `expert` method (the nine lines, provenance, the verb and the field). The copy works in both directions: when either skill changes that shared part, decide whether the other needs the same change, make it there too when it does (with that skill's own evals before and after), and say which in the `CHANGELOG.md` line. Parts that exist in only one skill, such as the rounds of `expert-plan`, need no such check. `ambitious-plan` carries its own standalone copy of the interview and plan structure with the ambition layer on top; when `expert-plan` changes its shared interview or plan rules, decide the same for `ambitious-plan`.
 

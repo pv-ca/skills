@@ -7,11 +7,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { evaluate, go, sleep, viewport, withPage } from './browser.mjs'
-import { COMPUTER, refuse, reworded, touched, visit } from './check.mjs'
-import { act, open, prepare, publish, story } from './session.mjs'
+import { evaluate, go, sleep, viewport, withPage } from '../../skills/click-to-fix/browser.mjs'
+import { COMPUTER, refuse, reworded, touched, visit } from '../../skills/click-to-fix/check.mjs'
+import { act, open, prepare, publish, story } from '../../skills/click-to-fix/session.mjs'
 
-const here = dirname(fileURLToPath(import.meta.url)), root = mkdtempSync(join(tmpdir(), 'refine-test-')), pids = new Set(), running = new Set()
+const here = fileURLToPath(new URL('../../skills/click-to-fix', import.meta.url)), root = mkdtempSync(join(tmpdir(), 'refine-test-')), pids = new Set(), running = new Set()
 after(() => { for (const c of running) c.kill(); for (const pid of pids) try { process.kill(pid) } catch {}; rmSync(root, { recursive: true, force: true }) })
 
 const PAGE = (css = '', body = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bakery</title><style>
@@ -64,7 +64,7 @@ const person = (url, fn, size = [1440, 900]) => withPage(async (send, events, er
 const ways = (page, one, two) => { const p = open(page); writeFileSync(join(p.dir, '1.html'), one); writeFileSync(join(p.dir, '2.html'), two) }
 const said = async (r, text) => { for (let i = 0; i < 600 && !r.said().includes(text); i++) await sleep(100); assert.ok(r.said().includes(text), `never said “${text}”: ${r.said()}`) }
 
-describe('refine-taste', { concurrency: 2 }, () => {
+describe('click-to-fix', { concurrency: 2 }, () => {
 test('a click gives two ways to mend that place; the person takes one, takes it back, and says it is good', async () => {
   const first = PAGE('.card:nth-child(2){border-radius:0}'), page = join(site({ 'index.html': first }), 'index.html')
   const one = first.replace('.card:nth-child(2){border-radius:0}', ''), both = first.replace('.card:nth-child(2){border-radius:0}', '.card{border-radius:0}')
@@ -826,7 +826,7 @@ test('story: the clicks count again after the page was accepted', () => {
   assert.deepEqual([css.stage, css.css, css.back], ['saving', '', []])
 })
 
-test('browser.mjs is the one of extract-taste', { skip: !existsSync(join(here, '../extract-taste/browser.mjs')) }, () => {
-  assert.equal(readFileSync(join(here, 'browser.mjs'), 'utf8'), readFileSync(join(here, '../extract-taste/browser.mjs'), 'utf8'))
+test('browser.mjs is the one of site-lookalike', () => {
+  assert.equal(readFileSync(join(here, 'browser.mjs'), 'utf8'), readFileSync(join(here, '../site-lookalike/browser.mjs'), 'utf8'))
 })
 })

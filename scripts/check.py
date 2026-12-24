@@ -7,6 +7,7 @@ from pathlib import Path
 
 DOC_SECTIONS = ("## What it does", "## When to reach for it", "## It's working if")
 TEXT_SUFFIXES = {".md", ".json", ".py", ".sh", ".yml", ".yaml", ".txt"}
+MAX_DESCRIPTION = 1024  # https://agentskills.io/specification
 SKIP_DIRS = {".git", ".eval-runs", "__pycache__", "node_modules"}  # generated or ignored, not repo prose
 
 
@@ -20,8 +21,11 @@ def frontmatter(text):
         if not line.strip():
             continue
         key = re.match(r"^(\s*)([A-Za-z_-]+):\s*(.*)$", line)
+        if line[0].isspace() and section in top and section != "metadata":  # continuation of a folded value
+            top[section] = f"{top[section]} {line.strip()}".strip()
+            continue
         if not key:
-            continue  # continuation line of a folded value
+            continue
         indent, name, value = key.groups()
         value = value.strip().strip("'\"")
         if not indent:
@@ -50,8 +54,11 @@ def check(root):
         if name != folder.name:
             errors.append(f"{where}: frontmatter name '{name}' differs from folder name")
         names.setdefault(name, []).append(str(where))
-        if not top.get("description"):  # a folded value (">") counts as present
+        length = len(re.sub(r"^[>|][+-]?\s*", "", top.get("description", "")))
+        if not length:
             errors.append(f"{where}: no description")
+        if length > MAX_DESCRIPTION:
+            errors.append(f"{where}: description has {length} characters, the limit is {MAX_DESCRIPTION}")
         if len(text.splitlines()) >= 500:
             errors.append(f"{where}: SKILL.md has 500 lines or more")
         internal = meta.get("internal", "").lower() in ("true", "1")

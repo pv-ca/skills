@@ -1,4 +1,4 @@
-# extract-taste
+# site-lookalike
 
 Make your own page with the look of a website you like, and know exactly what is not the same.
 
@@ -46,7 +46,8 @@ the same as them: the skill now finds that out first and tells you. The last two
 program that has since been mended, and were not made again. The published version was then tried on one new site,
 and passed: it is the example. A page that does not pass can still be handed over as alike, never as identical.
 
-The tests (`node --test compare.test.mjs`, and the same for `capture` and `handover`) take from 4 to 11 minutes each.
+The tests (`node --test tests/site-lookalike/compare.test.mjs`, and the same for `capture` and `handover`, from a clone of the
+collection) take from 4 to 11 minutes each.
 Run one file at a time.
 
 Based on `extract-taste` by Julien Thibeaut, MIT: see [THIRD-PARTY.md](THIRD-PARTY.md).

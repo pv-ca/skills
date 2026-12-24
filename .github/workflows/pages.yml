@@ -1,0 +1,38 @@
+name: page skills
+
+# The tests open real pages in Chrome and take minutes, so they run only when these skills change.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "skills/site-lookalike/**"
+      - "skills/click-to-fix/**"
+      - "tests/site-lookalike/**"
+      - "tests/click-to-fix/**"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "skills/site-lookalike/**"
+      - "skills/click-to-fix/**"
+      - "tests/site-lookalike/**"
+      - "tests/click-to-fix/**"
+      - ".github/workflows/pages.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        file:
+          - site-lookalike/capture
+          - site-lookalike/compare
+          - site-lookalike/handover
+          - click-to-fix/session
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/${{ matrix.file }}.test.mjs

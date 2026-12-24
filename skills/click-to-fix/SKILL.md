@@ -1,9 +1,13 @@
 ---
-name: refine-taste
-description: 'Fix what looks wrong on a page for someone who cannot say it in design words: they click the spot, see two versions of it at real size, and pick one, with nothing to write. Works on any page: an .html file, a site running on this computer, a page or canvas from extract-taste. Use when a page "looks off", "looks weird", "is not quite right", "needs polish", or when the user asks to refine, adjust or improve how a page looks and has not said exactly what to change.'
+name: click-to-fix
+description: >-
+  Fix what looks wrong on a page for someone who cannot say it in design words: they click the spot, see two
+  versions of it at real size and pick one. Works on an .html file or a site running on this computer. Use when
+  a page "looks off", "looks weird", "is not quite right" or "needs polish", or when the user asks to improve
+  how a page looks without saying exactly what to change.
 ---
 
-# Refine taste
+# Click to fix
 
 The user points, you find out why it looks wrong, they choose between two ways to mend it. They never have to
 explain. Not knowing what is wrong is the normal case, so never answer a click with a question.
@@ -91,7 +95,7 @@ file or the source changed, what they chose, in the words of the options, and in
 there that would stop a reader (words cut off, or too pale to read). To go on clicking they only have to say so:
 `S wait <page>` opens the page to clicks again.
 
-If the page came from the `extract-taste` skill with a list of what differs from the source, the
+If the page came from the `site-lookalike` skill with a list of what differs from the source, the
 choices are new differences: add them to that list, and do not call the page identical any more.
 
 Every version the page had is beside it, in `.refine/<page>/` (`v1.html` is the first), out of git. Leave it there

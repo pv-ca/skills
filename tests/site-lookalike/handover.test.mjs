@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { brandIn, check, judge, nearest, usesOf } from './handover.mjs'
+import { brandIn, check, judge, nearest, usesOf } from '../../skills/site-lookalike/handover.mjs'
 
 const dir = mkdtempSync(join(tmpdir(), 'handover-test-'))
 after(() => rmSync(dir, { recursive: true, force: true }))
@@ -402,7 +402,7 @@ describe('handover', { concurrency: 2 }, () => {
   it('leaves nothing of the source on the disk when it is stopped, whatever it was doing', { skip: process.platform === 'win32' }, async () => {
     for (const stop of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
       const own = mkdtempSync(join(dir, 'left-'))
-      const p = spawn(process.execPath, ['--input-type=module', '-e', `import { folder } from ${JSON.stringify(new URL('browser.mjs', import.meta.url).href)}; folder(); setInterval(() => {}, 1000); console.log('ready')`], { env: { ...process.env, TMPDIR: own }, stdio: ['ignore', 'pipe', 'inherit'] })
+      const p = spawn(process.execPath, ['--input-type=module', '-e', `import { folder } from ${JSON.stringify(new URL('../../skills/site-lookalike/browser.mjs', import.meta.url).href)}; folder(); setInterval(() => {}, 1000); console.log('ready')`], { env: { ...process.env, TMPDIR: own }, stdio: ['ignore', 'pipe', 'inherit'] })
       await new Promise((ok) => { p.stdout.on('data', ok); p.on('exit', ok) })
       assert.equal(readdirSync(own).length, 1)
       p.kill(stop)
@@ -411,7 +411,7 @@ describe('handover', { concurrency: 2 }, () => {
     }
   })
   it('starts no browser while it is being stopped, and does not wait for one that never started', { skip: process.platform === 'win32' }, async () => {
-    const own = mkdtempSync(join(dir, 'late-')), lib = JSON.stringify(new URL('browser.mjs', import.meta.url).href), dud = join(own, 'dud')
+    const own = mkdtempSync(join(dir, 'late-')), lib = JSON.stringify(new URL('../../skills/site-lookalike/browser.mjs', import.meta.url).href), dud = join(own, 'dud')
     writeFileSync(dud, 'not a program', { mode: 0o644 })
     const run = async (code, env, stop) => {
       const tmp = mkdtempSync(join(own, 'tmp-')), p = spawn(process.execPath, ['--input-type=module', '-e', `import { folder, withPage } from ${lib}; ${code}`], { env: { ...process.env, TMPDIR: tmp, ...env }, stdio: ['ignore', 'pipe', 'ignore'] })
@@ -439,7 +439,7 @@ describe('handover', { concurrency: 2 }, () => {
     assert.ok(Math.abs(list[0].tracking) < 0.001)
   })
   it('only starts from a page that was approved, and works from the command line', async () => {
-    const run = (prog, args) => new Promise((ok) => execFile(process.execPath, [fileURLToPath(new URL(prog, import.meta.url)), ...args], { timeout: 90_000 }, (e, out, err) => ok({ code: e?.code ?? 0, text: out + err })))
+    const run = (prog, args) => new Promise((ok) => execFile(process.execPath, [fileURLToPath(new URL('../../skills/site-lookalike/' + prog, import.meta.url)), ...args], { timeout: 90_000 }, (e, out, err) => ok({ code: e?.code ?? 0, text: out + err })))
     const css = FREE, base = join(dir, 'base.html'), page = join(dir, 'mine.html'), bad = join(dir, 'bad.html')
     writeFileSync(join(dir, 'more.css'), '.x { color: red }')
     writeFileSync(base, html(css, BODY).replace('<title>', "<link rel='stylesheet' href='more.css?v=1'><title>"))

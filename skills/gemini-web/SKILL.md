@@ -1,16 +1,11 @@
 ---
 name: gemini-web
 description: >-
-  Sends text prompts, attached files (plain text up to 300 KB per file, 900 KB total; images, PDFs, Office docs, audio and video up to
-  10 MB per file / 20 MB total across chat, tasks and research), Deep Research requests, Gemini Tasks, image generation or
-  reference-based image edits, and short video generation requests to the user's own logged-in Gemini web
-  session through scripts/gemini_web.py, on a quota separate from Claude and from CLI model channels. Use
-  whenever the user asks to consult Gemini on the web, run Deep Research or a Gemini Task, generate or edit images or short
-  videos with Gemini web, ask "Hélio", "Neon" or "Carbon" (the Gemini web models, not Neon Postgres or
-  the google-genai SDK), get a second opinion from another model family, have a long public document or PDF
-  read or summarized outside Claude, or spare the Claude quota on non-sensitive material. Do not use it for
-  local repository edits, local media processing (ffmpeg, ImageMagick, Pillow), shell work, questions the
-  user wants Claude to answer itself, sensitive data or personal photos/IDs, or google-genai SDK code.
+  Sends prompts, files, Deep Research, Gemini Tasks and image or video requests to the user's own logged-in
+  Gemini web session, on a quota separate from the coding agent's. Use when the user asks for Gemini on the web,
+  names Hélio, Neon or Carbon (the Gemini models, not Neon Postgres), wants a second opinion from another model
+  family, or wants a long public document read outside Claude. Not for local edits, local media processing,
+  google-genai SDK code, secrets or personal files.
 ---
 
 # Gemini web
