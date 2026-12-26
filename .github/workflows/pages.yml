@@ -4,6 +4,8 @@ name: page skills
 on:
   workflow_dispatch:
   push:
+    # A branch is tested by its pull request. Without this line every push to one ran all of it twice.
+    branches: [main]
     paths:
       - "skills/site-lookalike/**"
       - "skills/click-to-fix/**"
