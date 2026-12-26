@@ -4,7 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { after, describe, it } from 'node:test'
+import { after, describe } from 'node:test'
+import { it } from '../shard.mjs'
 import { fileURLToPath } from 'node:url'
 import { brandIn, check, judge, nearest, usesOf } from '../../skills/site-lookalike/handover.mjs'
 
