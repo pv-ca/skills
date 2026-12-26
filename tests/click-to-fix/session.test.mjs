@@ -513,6 +513,7 @@ test('who wants to can write a note: with a click, instead of a choice, or alone
     assert.match(alone, /wrote a note, and clicked on no piece[\s\S]*In their words: “The cards look crowded”/)
     assert.doesNotMatch(alone, /In their words: “I want it smaller|They were looking at/)
     await button('back')
+    await until(`document.querySelector('[data-do=good]')`) // the buttons move when they are drawn again
     // written and not sent, and then the place: it goes with the click
     await button('note')
     await type('Bluer')
