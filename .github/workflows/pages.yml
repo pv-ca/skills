@@ -9,6 +9,7 @@ on:
       - "skills/click-to-fix/**"
       - "tests/site-lookalike/**"
       - "tests/click-to-fix/**"
+      - "tests/shard.mjs"
       - ".github/workflows/pages.yml"
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - "skills/click-to-fix/**"
       - "tests/site-lookalike/**"
       - "tests/click-to-fix/**"
+      - "tests/shard.mjs"
       - ".github/workflows/pages.yml"
 
 jobs:
@@ -25,14 +27,29 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        file:
-          - site-lookalike/capture
-          - site-lookalike/compare
-          - site-lookalike/handover
-          - click-to-fix/session
+        # Most of the time goes to fixed waits in Chrome, so a file is cut into shards that run side by side
+        # (tests/shard.mjs gives each test to exactly one shard). Every shard of a file must be listed:
+        # tests/test_pages_workflow.py fails when one is missing.
+        include:
+          - { file: site-lookalike/capture, shard: 1/2 }
+          - { file: site-lookalike/capture, shard: 2/2 }
+          - { file: site-lookalike/compare, shard: 1/3 }
+          - { file: site-lookalike/compare, shard: 2/3 }
+          - { file: site-lookalike/compare, shard: 3/3 }
+          - { file: site-lookalike/handover, shard: 1/7 }
+          - { file: site-lookalike/handover, shard: 2/7 }
+          - { file: site-lookalike/handover, shard: 3/7 }
+          - { file: site-lookalike/handover, shard: 4/7 }
+          - { file: site-lookalike/handover, shard: 5/7 }
+          - { file: site-lookalike/handover, shard: 6/7 }
+          - { file: site-lookalike/handover, shard: 7/7 }
+          - { file: click-to-fix/session, shard: 1/2 }
+          - { file: click-to-fix/session, shard: 2/2 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - run: node --test tests/${{ matrix.file }}.test.mjs
+        env:
+          SHARD: ${{ matrix.shard }}
