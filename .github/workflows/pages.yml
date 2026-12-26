@@ -20,6 +20,11 @@ on:
       - "tests/shard.mjs"
       - ".github/workflows/pages.yml"
 
+# A new push to a pull request makes the run before it pointless. Pushes to a branch are never cancelled.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
