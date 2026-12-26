@@ -2,6 +2,10 @@
 
 Changes a user would notice. Versions are git tags. The longer notes written until 2026-12-23, with every measurement, are in [this older copy](https://github.com/pv-ca/skills/blob/d323c42/CHANGELOG.md).
 
+## Unreleased
+
+- `rubicon`: new. A council for a decision that is hard to undo: it argues the options against each other, checks the facts they rest on, and gives one verdict of up to 350 words. Evals on Claude Sonnet: 5 of 5; the debate answers had 316 to 412 words. Not shown yet: that the debate adds something beyond checking the facts.
+
 ## 1.1.0 (2026-12-23)
 
 - `site-lookalike`: new. Point at a website and get your own page with its look: a program refuses the page until nothing differs outside a list you get to read, on a computer and on a phone. Based on `extract-taste` by Julien Thibeaut (MIT). It was here for a few hours under that name. Not shown yet: that people accept its pages without asking for a correction, that it does better than the original, or that it works on Windows, on a Mac or behind a login.

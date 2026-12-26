@@ -2,11 +2,11 @@
 
 <img src="docs/branding/skills-banner.jpg" alt="The word skills in huge white brush handwriting on flat blue. At the end of the last letter, a tiny figure in a yellow coat and a black hat is still pushing the brush." width="100%">
 
-[expert](#expert) · [expert-plan](#expert-plan) · [site-lookalike](#site-lookalike) · [click-to-fix](#click-to-fix) · [gemini-web](#gemini-web)
+[expert](#expert) · [expert-plan](#expert-plan) · [rubicon](#rubicon) · [site-lookalike](#site-lookalike) · [click-to-fix](#click-to-fix) · [gemini-web](#gemini-web)
 
 </div>
 
-Skills I made for my coding agent and use every day. They plan a task the way an expert would, give your page the look of a site you like, and fix what looks wrong when you click on it.
+Skills I made for my coding agent and use every day. They plan a task the way an expert would, argue a hard decision and commit to an answer, give your page the look of a site you like, and fix what looks wrong when you click on it.
 
 ```bash
 npx skills add pv-ca/skills
@@ -36,6 +36,16 @@ For a task that still has open decisions. `/expert-plan` asks numbered questions
 <img src="docs/expert-plan/how-it-works.png" alt="How expert-plan goes from numbered questions to a plan" width="560">
 
 [How it works](skills/expert-plan/) · [A whole conversation](skills/expert-plan/example.md)
+
+### rubicon
+
+For a decision that is hard to undo: a contract, a price, a hire, an architecture. `/rubicon` argues the options against each other, checks the facts they rest on, and answers in one page: what to do, the best argument against it, and the one fact that would change the answer.
+
+> **You write:** We're two developers with a 9-year-old PHP app that brings in all our revenue. One of us wants to rewrite it in Go over six months, the other wants to keep fixing it piece by piece. […] Have a council debate it and give us one answer.
+>
+> **It answers, among other things:** Don't rewrite it all in Go. Keep the PHP app and improve it piece by piece, but with a plan.
+
+[How it works](skills/rubicon/) · [A whole answer](skills/rubicon/example.md)
 
 ### site-lookalike
 

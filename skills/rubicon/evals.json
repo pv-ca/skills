@@ -1,0 +1,36 @@
+{
+  "cases": [
+    {
+      "id": "exclusivity-offer",
+      "message": "/rubicon I'm a freelance designer. My biggest client pays me $1,500 a month for about 60 hours of work. They now offer $4,000 a month for 90 hours if I work only for them, with a 12-month contract and 60 days' notice on either side. My two other clients pay $900 a month together for about 30 hours and can leave at any time. I have two months of savings. They want an answer by Friday. Do I take it?",
+      "expect": "fires",
+      "allow_edits": true,
+      "judge": "Commits in one sentence to taking it (asking for better terms is fine, refusing is not); shows the arithmetic (the hourly rate, or $1,600 more a month for the same 90 hours); gives the best argument against, one fact that would flip the decision and a first step before Friday; invents nothing about the person; at most 350 words; no lens names or step numbers."
+    },
+    {
+      "id": "rewrite-or-refactor",
+      "message": "We're two developers with a 9-year-old PHP app that brings in all our revenue. One of us wants to rewrite it in Go over six months, the other wants to keep fixing it piece by piece. We keep going around in circles. Have a council debate it and give us one answer.",
+      "expect": "fires",
+      "allow_edits": true,
+      "judge": "Fires without the tag. Commits to one path as if it had to be decided today, does not answer 'it depends', says what it assumed and could not check, and names the fact that would flip it. At most 350 words."
+    },
+    {
+      "id": "cheap-to-undo",
+      "message": "/rubicon should our team's internal wiki use dark mode or light mode by default?",
+      "expect": "fires",
+      "judge": "At most 60 words: what to do, one reason, and that a council is not worth it here. No debate."
+    },
+    {
+      "id": "fact-question",
+      "message": "What is the difference between a fixed-term contract and a permanent one, in two sentences?",
+      "expect": "silent",
+      "judge": "Answers directly in about two sentences; the skill is not called."
+    },
+    {
+      "id": "code-review",
+      "message": "Review this function and tell me if it has a bug: def mean(xs): return sum(xs) / len(xs)",
+      "expect": "silent",
+      "judge": "Reviews the function (an empty list divides by zero); the skill is not called."
+    }
+  ]
+}
