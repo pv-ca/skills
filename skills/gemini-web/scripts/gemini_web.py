@@ -47,6 +47,9 @@ INTERIM_WAIT = re.compile(r"\b(once|as soon as|when) (they|both|all|each|these|t
                           r"\bbefore (I |we )?(reconcil|synthesi[sz]|consolidat|challeng|cross-examin|deliver)\w*|"
                           r"\bwaiting (for|on) (all|both|the|their|these|those) (\w+ )?(sub-?agents?|agents|reports|results|reviews|findings)\b|"
                           r"\b(assim que|quando) (eles |todos |ambos )?(conclu[ií]rem|terminarem|finalizarem)", re.I)
+# Portuguese notices do not always name the subagents (2026-12-23), but all promise the next step: "assim que X terminar, entrego Y".
+INTERIM_PROMISE = re.compile(r"\bassim que\b[^.;]{0,60}\b(conclu|termin|finaliz|retorn|volt)\w*[^.;]{0,30}, (eu )?"
+                             r"(faço|sigo|trago|entrego|avanço|apresento|consolido|cruzo|junto|\w+rei)\b", re.I)
 TASK_MODE_ID = 40  # request field 50 as the web app stores it for a turn sent in Tasks mode (observed 2026-11-26)
 # Values of field 50 a chat may be sent with, best first. Since about 2026-12-20 a neon or helio chat without it is answered by
 # the lightweight model or not at all. The value also gives the reply the account's tools, hence CHAT_RULES and forbidden_tools.
@@ -1807,7 +1810,7 @@ async def read_stored_reply(c, cid, deadline: float) -> str:
 
 def is_interim(text: str) -> bool:
     """True for a Task's notice that subagents started and the answer will follow in a later turn."""
-    return len(text) < 1200 and bool(INTERIM_AGENTS.search(text)) and bool(INTERIM_WAIT.search(text))
+    return len(text) < 1200 and bool(INTERIM_PROMISE.search(text) or INTERIM_AGENTS.search(text) and INTERIM_WAIT.search(text))
 
 
 async def wait_final_reply(c, cid, interim: str, deadline: float) -> str:
@@ -2556,12 +2559,17 @@ def selftest():
         interims = ["I've launched the four review agents (Security, UX) for Round 1. I'll synthesize their arguments once they report back.",
                     "I've dispatched five independent review lenses to audit the screens. I'll synthesize their findings once they finish.",
                     "Os quatro revisores especialistas iniciaram a análise. Assim que concluírem a primeira rodada, trago o parecer.",
+                    "Iniciei os dois subagentes em paralelo para gerar as listas. Assim que retornarem, sigo com o cruzamento.",
+                    "Iniciei em paralelo a geração independente das duas listas; assim que concluírem, faço o cruzamento e avanço.",
+                    "Enviei os 8 cruzamentos de cada tema para a etapa seguinte. Assim que essa rodada terminar, entrego a seleção final.",
+                    "Iniciei três análises independentes em paralelo; assim que concluírem, consolidarei tudo após conferir o código.",
                     "Running the debate between the Defender and Attacker subagents now; I will deliver the response once they finish.",
                     "I've dispatched three specialist subagents to analyze the problem independently before challenging each other's findings.",
                     "Both subagents finished their independent analyses and are now cross-examining each other's proposals before I reconcile the final answer.",
                     "Launched the Tracer, Premortem, and Contract auditor subagents in parallel to review `diff.patch`; waiting for all three reports before running the skeptic pass."]
         check(all(map(is_interim, interims + ["Three agents are on it; I'll answer once the agents finish."])) and not is_interim("Ship it: the screen is fine.")
               and not is_interim("Agents should retry once they finish. " * 40) and not is_interim("The reviewers agreed on two fixes.")
+              and not is_interim("Avise o cliente assim que o pagamento terminar. Os revisores concordaram.")
               and not is_interim("worker.py:12: The agent is waiting for the lock before running cleanup, which deadlocks."),
               "a subagent start notice is interim; a plain or long answer is not")
 

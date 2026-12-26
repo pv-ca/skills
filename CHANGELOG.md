@@ -6,6 +6,7 @@ Changes a user would notice. Versions are git tags. The longer notes written unt
 
 - `rubicon`: new. A council for a decision that is hard to undo: it argues the options against each other, checks the facts they rest on, and gives one verdict of up to 350 words. Evals on Claude Sonnet: 5 of 5; the debate answers had 316 to 412 words. Not shown yet: that the debate adds something beyond checking the facts.
 - `ambitious-plan` (draft): before it recommends an option, it now counts how much that option would give back if it worked, shows you the sum, and drops the option when the sum is small. Evals on Claude Sonnet: 15 of 16, the same as before the change.
+- `gemini-web`: a Task that says in Portuguese that it will answer later ("assim que retornarem, sigo com...") is no longer delivered as the final answer; the script waits for the real one. Self-test passes; evals on Claude Sonnet: 6 of 6, as before.
 
 ## 1.1.0 (2026-12-23)
 
