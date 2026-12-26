@@ -6,7 +6,7 @@
 
 </div>
 
-Skills I made for my coding agent and use every day. They plan a task the way an expert would, argue a hard decision and commit to an answer, give your page the look of a site you like, and fix what looks wrong when you click on it.
+The skills I use every day with my coding agent.
 
 ```bash
 npx skills add pv-ca/skills
