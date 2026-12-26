@@ -132,7 +132,9 @@ asking). A hope outside the user's control is an assumption to test, not a
 given.
 
 Before Round 1, rank what the plan takes for granted by importance and
-evidence, and do quick read-only lookups to measure current baselines.
+evidence, and do quick read-only lookups to measure current baselines and to
+count what the recommended option would really give back (step 6 of
+`alternatives.md`).
 
 **Order by what each question rests on.** A question goes out only when
 everything its options and its recommendation rest on is already settled: the

@@ -5,7 +5,7 @@ Read this file before drafting the key choice options. Adapted from
 obvious high-prior answers, search orthogonal structural axes, and keep only
 options that genuinely beat the baseline.
 
-Run steps 1 to 5 in your own reasoning. The user sees only the conventional
+Run steps 1 to 6 in your own reasoning. The user sees only the conventional
 baseline and the surviving two or three mutually exclusive options in plain
 everyday language (following the plain-language rule in `SKILL.md`).
 
@@ -122,9 +122,33 @@ Drop any candidate that is:
 Risk alone never kills. A candidate that will probably fall short stays as
 long as some test can show it failing early, because a partial result on a
 100x target usually beats full success on a safe one. How cheap that test is
-governs the recommendation in step 6, not survival here.
+governs the recommendation in step 7, not survival here.
 
-## 6. What enters the key choice
+## 6. Do the sum before you recommend
+
+Most users accept the recommendation, and a whole plan is then built on it.
+So for the option you are about to recommend, do one sum: if it worked
+completely, how much of what the purpose counts would come back in a month?
+That is how often the thing it handles really happens, times what each one
+costs today, or its share of the whole delay or loss. Take the count from
+anything you can read now (the files, the version history, a log, a connected
+tool, a public page) and not from how the request describes the problem,
+because a request often names a small leak while the data shows a big one
+beside it.
+
+- **It clears the bar:** put the sum in the option in one line, with where the
+  count came from.
+- **It is small against the purpose** (three refunds a month, one late order
+  in twenty): the option is out, however elegant. The same count usually shows
+  where the gain really is. Go back to step 4 aimed there, recommend the
+  boldest option whose sum holds, and tell the user in one sentence what the
+  count showed. Never fall back to a smaller version of the fallen option, or
+  to the baseline because it is safe.
+- **Nobody can count it now:** a missing number is not a number against it.
+  Keep the option as bold as it was and make that count what its cheapest test
+  measures.
+
+## 7. What enters the key choice
 
 Before writing the options, check every survivor against Step 3's high-prior
 set and discard any option that repeats or merely polishes a banned answer.
