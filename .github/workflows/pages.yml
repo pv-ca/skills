@@ -11,6 +11,8 @@ on:
       - "skills/click-to-fix/**"
       - "tests/site-lookalike/**"
       - "tests/click-to-fix/**"
+      - "skills/ux-critique/**"
+      - "tests/ux-critique/**"
       - "tests/shard.mjs"
       - ".github/workflows/pages.yml"
   pull_request:
@@ -19,6 +21,8 @@ on:
       - "skills/click-to-fix/**"
       - "tests/site-lookalike/**"
       - "tests/click-to-fix/**"
+      - "skills/ux-critique/**"
+      - "tests/ux-critique/**"
       - "tests/shard.mjs"
       - ".github/workflows/pages.yml"
 
@@ -60,3 +64,15 @@ jobs:
       - run: node --test tests/${{ matrix.file }}.test.mjs
         env:
           SHARD: ${{ matrix.shard }}
+
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --prefix "$RUNNER_TEMP/pw" playwright
+      - run: cd "$RUNNER_TEMP/pw" && npx playwright install --with-deps chromium
+      - run: node tests/ux-critique/probe.test.cjs "$RUNNER_TEMP/pw"

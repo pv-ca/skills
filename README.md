@@ -2,7 +2,7 @@
 
 <img src="docs/branding/skills-banner.jpg" alt="The word skills in huge white brush handwriting on flat blue. At the end of the last letter, a tiny figure in a yellow coat and a black hat is still pushing the brush." width="100%">
 
-[expert](#expert) · [expert-plan](#expert-plan) · [rubicon](#rubicon) · [site-lookalike](#site-lookalike) · [click-to-fix](#click-to-fix) · [gemini-web](#gemini-web)
+[expert](#expert) · [expert-plan](#expert-plan) · [rubicon](#rubicon) · [site-lookalike](#site-lookalike) · [click-to-fix](#click-to-fix) · [ux-critique](#ux-critique) · [ux-plan](#ux-plan) · [ux-journey](#ux-journey) · [gemini-web](#gemini-web)
 
 </div>
 
@@ -64,6 +64,36 @@ Click what looks wrong on a page, see two versions of that spot, pick one. Nothi
 <img src="docs/click-to-fix/before-after.png" alt="A bakery page before and after two rounds: a title that was stuck to the button now has room, and a card that did not match now does" width="100%">
 
 [How it works](skills/click-to-fix/) · [The log of this page](skills/click-to-fix/example.md) · Based on `refine-taste` by [Julien Thibeaut](https://github.com/ibelick/skills)
+
+### ux-critique
+
+Give it a screen, a page or an app. It looks at it like a newcomer, then uses it with awkward data, out of order and twice, and reports what hurts people, worst first, each with how to see it and one fix. Ask "what is missing?" and it looks for the flows that should exist and do not.
+
+> **You write:** desk.html is the prototype of the screen volunteers use on Saturdays at the desk of a tool library, on an old laptop and sometimes on a phone. What is wrong with it?
+>
+> **It answers, among other things:** **Not ready for the Saturday desk.** A volunteer can return a tool and find a member. But the money is wrong in two ways: the fee total never goes down, and in some time zones it charges a day too much.
+
+[How it works](skills/ux-critique/) · [The whole report](skills/ux-critique/example.md)
+
+### ux-plan
+
+Before anyone draws a screen, `/ux-plan` reads the code and the records behind it, finds what the request forgot, and writes one page of decisions a builder can follow without asking.
+
+> **You write:** Plan the screen the volunteer uses to take a tool back. The code, the records and the messages from members are in this folder.
+>
+> **It answers, among other things:** **"Do not lend" in a note does nothing.** The hedge trimmer noted "broken switch, do not lend" on 7 Nov. It was followed by 3 more hedge trimmer loans [...]
+
+[How it works](skills/ux-plan/) · [The whole page](skills/ux-plan/example.md)
+
+### ux-journey
+
+For when the problem is between the screens: people wait, forget, or give up. `/ux-journey` redesigns the whole path, with the exact messages and what happens when nobody answers, and cuts the new chores.
+
+> **You write:** path.md tells how a member borrows a tool from our library today. Too many reservations are never picked up. Redesign the path.
+>
+> **It answers, among other things:** A reservation now lasts until the desk closes on the next Saturday, not 48 hours. Today the 48 hours end on Tuesday or Wednesday for a Sunday or Monday reservation, days before anyone can collect.
+
+[How it works](skills/ux-journey/) · [The whole proposal](skills/ux-journey/example.md)
 
 ### gemini-web
 

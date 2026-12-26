@@ -17,4 +17,7 @@ jobs:
       - name: Tests of the rules
         run: python3 -m unittest discover -s tests -v
       - name: Skill selftests
-        run: python3 skills/gemini-web/scripts/gemini_web.py --selftest
+        run: |
+          python3 skills/gemini-web/scripts/gemini_web.py --selftest
+          python3 tests/ux-journey/test_journey.py
+          python3 tests/ux-plan/test_sweep.py
