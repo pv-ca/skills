@@ -359,8 +359,9 @@ describe('handover', { concurrency: 2 }, () => {
     assert.deepEqual(r.problems, [])
   })
   it('looks at a row that turns by itself at the same moment on both pages', async () => {
+    // 1500 ms keeps every turn away from the moments looked at (1800, 4200, 5600, and each 700 later): on a turn, one page shows the next row
     const css = ' .view { overflow: hidden; width: 300px } .track { display: flex; width: 900px } .track p { flex: 0 0 300px }'
-    const more = (a, b, c) => `<div class="view"><div class="track"><p>${a}</p><p>${b}</p><p>${c}</p></div></div><script>addEventListener('load', () => { let k = 0; setInterval(() => { document.querySelector('.track').style.transform = 'translateX(' + -300 * (++k % 3) + 'px)' }, 900) })</script>`
+    const more = (a, b, c) => `<div class="view"><div class="track"><p>${a}</p><p>${b}</p><p>${c}</p></div></div><script>addEventListener('load', () => { let k = 0; setInterval(() => { document.querySelector('.track').style.transform = 'translateX(' + -300 * (++k % 3) + 'px)' }, 1500) })</script>`
     const r = await hand(FREE + css, OWN + more('Uno dos tres', 'Cuatro cinco', 'Seis siete ocho'), approved(CSS + css, BODY + more('One', 'Two', 'Three')))
     assert.deepEqual(r.problems, [])
   })
