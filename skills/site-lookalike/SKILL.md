@@ -199,7 +199,7 @@ use `compare.mjs` as [references/page.md](references/page.md) says, and call no 
 
 ## 6. Open and report
 
-`open taste/<slug>/index.html` (`xdg-open` on Linux, `start` on Windows). Reply in under 12 lines:
+`open taste/<slug>/index.html` (`xdg-open` on Linux, `start` on Windows). Reply with only what the user needs to open and judge it:
 the path, the Feels line, the palette in a line, the fonts, the other pieces, font swaps, what was
 read by eye or could not be captured, and the next step: with
 the `click-to-fix` skill they click what looks off and pick one of two versions.

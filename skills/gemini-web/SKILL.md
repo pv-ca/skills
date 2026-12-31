@@ -83,8 +83,8 @@ python3 scripts/gemini_web.py [--mode chat|tasks|research|image|video] [--model 
 
 - In chat, use `helio`; use `neon` only when the user asks or Hélio is not enough (Neon is slower and
   costs many times more). Neon costs tens of credits per call at medium or high effort. Effort `medium` is a patched
-  request value: a layout change exits 6 instead of running at another level. `--model carbon` exits 6
-  (gone from the PRO account since 2026-12-17). `--list-models` shows what the account exposes.
+  request value: a layout change exits 6 instead of running at another level. `--model carbon` exits 6 on
+  accounts that do not offer it. `--list-models` shows what the account exposes.
 - **A chat reply is delivered only when its label names the model asked for** (`neon` or `helio`) and, at medium or
   high effort, the level. Otherwise the script looks for a request that works: it asks a fixed one-line question,
   never your prompt, with each mode value it knows (about 25 s; no new question once 60 credits went by; other values once
